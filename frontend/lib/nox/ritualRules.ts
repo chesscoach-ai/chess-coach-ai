@@ -13,7 +13,7 @@ export const RITUAL_PREVIEW_SCENARIOS = [
 
 export type RitualPreviewScenario = (typeof RITUAL_PREVIEW_SCENARIOS)[number];
 export type ReturnBucket = "first_visit" | "same_day" | "return_1_3_days" | "return_long" | "no_context";
-export type RitualActionType = "resume_game" | "resume_session" | "start_session" | "start_mission" | "play" | "discover_position";
+export type RitualActionType = "resume_game" | "resume_session" | "start_session" | "start_mission" | "play" | "discover_position" | "discover_training";
 
 export type NoxReturnContext = {
   now: Date;
@@ -83,8 +83,8 @@ export function buildNoxReturnRecommendation(context: NoxReturnContext): NoxRetu
     primaryAction: { type: "resume_session", label: "Continuer ma session" }, reason: "Une session locale réellement commencée est disponible.", contextSource: "active_session", moment,
   };
   if (bucket === "first_visit") return {
-    bucket, message: "On commence par une partie ? Ça m’aidera à découvrir ton jeu.",
-    primaryAction: { type: "play", label: "Jouer" }, secondaryAction: { type: "discover_position", label: "Découvrir une position" }, reason: "Aucune observation pédagogique n’existe encore.", contextSource: "fallback",
+    bucket, message: "Prêt à découvrir les échecs ?",
+    primaryAction: { type: "discover_training", label: "Découvrir avec Nox" }, secondaryAction: { type: "play", label: "Jouer une partie" }, reason: "Aucune observation pédagogique n’existe encore.", contextSource: "fallback",
   };
   if (bucket === "same_day" && context.dailySessionStatus === "completed") return {
     bucket, message: choose(["Ta Session du jour est terminée. On met ça en pratique dans une partie ?", "Beau travail aujourd’hui. Un duel pour laisser les idées respirer ?"], "same-day-complete"),
@@ -163,4 +163,9 @@ function buildMoment(context: NoxReturnContext): NoxReturnRecommendation["moment
 function stableIndex(value: string, length: number): number {
   let hash = 0; for (const character of value) hash = (hash * 31 + character.charCodeAt(0)) >>> 0;
   return hash % Math.max(1, length);
+}
+
+/** A verified active game always resumes online; guests can otherwise play without registration. */
+export function ritualPlayKind(resume: boolean, authenticated: boolean): "online" | "ai" {
+  return resume || authenticated ? "online" : "ai";
 }

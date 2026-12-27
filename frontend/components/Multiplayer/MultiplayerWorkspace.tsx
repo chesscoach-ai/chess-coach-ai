@@ -19,6 +19,7 @@ import { useNoxMission } from "@/hooks/useNoxMission";
 import { buildNoxDailySession, resolvedTimeZone } from "@/lib/nox/dailySessionRules";
 import { readStoredNoxDailySession } from "@/lib/nox/dailySessionStorage";
 import KnightlyRitualCard from "@/components/Nox/KnightlyRitualCard";
+import { ritualPlayKind } from "@/lib/nox/ritualRules";
 
 export type MultiplayerKind =
   | "launcher"
@@ -240,7 +241,7 @@ export function PlayLauncher({
 
   return (
     <section className="-mx-3 w-auto overflow-hidden border-y border-gray-800 bg-gray-900 shadow-2xl sm:mx-auto sm:w-full sm:max-w-7xl sm:rounded-3xl sm:border">
-      <KnightlyRitualCard currentUser={currentUser} mission={mission} dailySession={dailySession} onPlay={() => onSelect("online")} onProgress={onOpenProgress} onDiscover={onAnalyze} />
+      <KnightlyRitualCard currentUser={currentUser} mission={mission} dailySession={dailySession} onPlay={(resume) => onSelect(ritualPlayKind(resume, Boolean(currentUser)))} onProgress={onOpenProgress} onDiscover={onAnalyze} />
 
       <div className="grid items-start gap-4 p-1.5 sm:gap-5 sm:p-6 xl:grid-cols-[minmax(560px,720px)_minmax(320px,390px)] xl:justify-center">
         <div className="min-w-0">
@@ -250,41 +251,41 @@ export function PlayLauncher({
             interactionDisabled
             presentationOnly
           />
-          <p className="mt-2 px-2 text-center text-xs text-gray-500 sm:mt-3">
-            L’échiquier devient interactif dès que ton mode est lancé.
+          <p className="mt-2 px-2 text-center text-xs text-gray-400 sm:mt-3">
+            Aperçu de l’échiquier · choisis un mode pour jouer.
           </p>
         </div>
 
-        <div className="grid gap-3 px-2 pb-3 sm:px-0 sm:pb-0">
+        <div className="grid grid-cols-2 gap-2 px-2 pb-3 sm:gap-3 sm:px-0 sm:pb-0 xl:grid-cols-1">
         <LaunchChoice
-          icon="⚡"
-          title="Jouer maintenant"
-          description="Match en ligne contre un joueur proche de ton niveau"
-          accent="blue"
-          onClick={() => onSelect("online")}
-        />
-        <LaunchChoice
-          icon="🤖"
-          title="Défier une IA"
-          description="Choisis un adversaire virtuel, du débutant au maître"
+          icon="♞"
+          title="Jouer contre l’ordinateur"
+          description="Ton niveau, sans compte"
           accent="violet"
           onClick={() => onSelect("ai")}
         />
         <LaunchChoice
+          icon="⚡"
+          title="Jouer en ligne"
+          description={currentUser ? "Un adversaire de ton niveau" : "Compte nécessaire"}
+          accent="blue"
+          onClick={() => onSelect("online")}
+        />
+        <LaunchChoice
           icon="🤝"
           title="Jouer avec un ami"
-          description="Crée ou saisis un code de partie privée"
+          description={currentUser ? "Invitation privée" : "Compte nécessaire"}
           accent="cyan"
           onClick={() => onSelect("friend")}
         />
         <LaunchChoice
           icon="♟"
           title="Jouer sur cet écran"
-          description="Une partie locale à deux sur le même appareil"
+          description="Deux joueurs, un appareil"
           accent="gray"
           onClick={() => onSelect("local")}
         />
-        <div className="grid grid-cols-2 gap-2">
+        <div className="col-span-2 grid grid-cols-2 gap-2 xl:col-span-1">
           <button type="button" onClick={onAnalyze} className="min-h-12 rounded-xl border border-violet-800 bg-violet-950/25 px-3 py-2 text-left text-xs font-bold text-violet-200 hover:bg-violet-950/45">💡 Analyser avec Nox</button>
           <button type="button" onClick={onHistory} className="min-h-12 rounded-xl border border-gray-700 bg-gray-950/45 px-3 py-2 text-left text-xs font-bold text-gray-300 hover:bg-gray-800">◷ Mes parties</button>
         </div>
@@ -319,23 +320,23 @@ function LaunchChoice({
     <button
       type="button"
       onClick={onClick}
-      className={`group flex min-h-24 items-center gap-4 rounded-2xl border p-4 text-left transition active:scale-[0.99] ${accentClasses}`}
+      className={`group flex min-h-[100px] flex-col items-start gap-2 rounded-2xl border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300 motion-reduce:transition-none xl:min-h-20 xl:flex-row xl:items-center xl:gap-3 ${accentClasses}`}
     >
       <span
         aria-hidden="true"
-        className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-gray-950/70 text-2xl shadow-inner"
+        className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-gray-950/70 text-xl shadow-inner xl:h-11 xl:w-11"
       >
         {icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-lg font-black text-white">{title}</span>
-        <span className="mt-1 block text-sm leading-5 text-gray-400">
+        <span className="block text-sm font-extrabold leading-tight text-white xl:text-base">{title}</span>
+        <span className="mt-1 block text-xs leading-5 text-gray-300">
           {description}
         </span>
       </span>
       <span
         aria-hidden="true"
-        className="text-xl text-gray-600 transition group-hover:translate-x-1 group-hover:text-white"
+        className="hidden text-lg text-gray-400 group-hover:text-white xl:block"
       >
         →
       </span>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildNoxReturnRecommendation, buildNoxWeeklySummary, buildRitualPreviewContext, getReturnBucket, resolveRitualPreview, type NoxReturnContext } from "@/lib/nox/ritualRules";
+import { buildNoxReturnRecommendation, buildNoxWeeklySummary, buildRitualPreviewContext, getReturnBucket, resolveRitualPreview, ritualPlayKind, type NoxReturnContext } from "@/lib/nox/ritualRules";
 
 const now = new Date("2026-09-04T12:00:00Z");
 const base = (overrides: Partial<NoxReturnContext> = {}): NoxReturnContext => ({ now, timeZone: "Europe/Paris", firstVisit: false, lastActiveAt: "2026-09-04T08:00:00Z", activeGame: false, dailySessionStatus: null, ...overrides });
@@ -31,10 +31,17 @@ describe("Knightly ritual", () => {
     expect(buildNoxReturnRecommendation(base({ dailySessionStatus: "started" })).primaryAction.type).toBe("resume_session");
   });
 
-  it("starts a first visit with play and a secondary discovery", () => {
+  it("starts a first visit with discovery and a secondary play action", () => {
     const result = buildNoxReturnRecommendation(base({ firstVisit: true, lastActiveAt: null }));
-    expect(result.primaryAction.type).toBe("play");
-    expect(result.secondaryAction?.type).toBe("discover_position");
+    expect(result.primaryAction.type).toBe("discover_training");
+    expect(result.secondaryAction?.type).toBe("play");
+  });
+
+  it("sends a guest to a playable mode and keeps verified resumes online", () => {
+    expect(ritualPlayKind(false, false)).toBe("ai");
+    expect(ritualPlayKind(false, true)).toBe("online");
+    expect(ritualPlayKind(true, true)).toBe("online");
+    expect(ritualPlayKind(true, false)).toBe("online");
   });
 
   it("uses a real recent concept but refuses weak evidence", () => {
