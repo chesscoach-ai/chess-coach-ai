@@ -25,4 +25,14 @@ describe("navigation produit consolidée", () => {
     expect(markup).toContain("Clan");
     expect(markup).toContain('aria-current="page"');
   });
+
+  it("intègre l’action Nox au dock sans bouton flottant sur le plateau", () => {
+    const markup = renderToStaticMarkup(<MobileDock pillar="coach" onPlay={noop} onCoach={noop} onProgress={noop} onClan={noop} />);
+    expect(markup.match(/<button/g)).toHaveLength(4);
+    expect(markup.match(/min-h-12/g)).toHaveLength(4);
+    expect(markup).not.toContain("absolute");
+    expect(markup).not.toContain("-top-12");
+    expect(markup.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(markup).toMatch(/<button[^>]*aria-label="Analyser avec Nox"[^>]*aria-current="page"/);
+  });
 });
