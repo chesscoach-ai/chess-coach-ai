@@ -267,7 +267,7 @@ export default function DevRuntimeDiagnostics({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-300">
-            Knightly · outil local
+            Nox · outil local
           </p>
           <h1 className="mt-2 text-2xl font-black text-white sm:text-3xl">
             Diagnostic DEV
@@ -359,10 +359,10 @@ export default function DevRuntimeDiagnostics({
       </div>
 
       <div className="mt-5 rounded-2xl border border-fuchsia-900/70 bg-fuchsia-950/20 p-4">
-        <p className="text-xs font-black uppercase tracking-[0.14em] text-fuchsia-300">Knightly+ · scénarios DEV</p>
+        <p className="text-xs font-black uppercase tracking-[0.14em] text-fuchsia-300">Nox+ · scénarios DEV</p>
         <p className="mt-1 text-xs text-gray-400">Ces liens n’accordent aucun droit serveur et sont ignorés en production.</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          {[["free", "Free · quota disponible"], ["plus", "Knightly+"], ["quota", "Quota atteint"], ["soft", "Soft paywall"], ["unavailable", "Billing indisponible"]].map(([preview, label]) => <a key={preview} href={`/plus?preview=${preview}`} className="rounded-lg border border-fuchsia-800 px-3 py-2 text-xs font-bold text-fuchsia-100 hover:bg-fuchsia-950/40">{label}</a>)}
+          {[["free", "Free · quota disponible"], ["plus", "Nox+"], ["quota", "Quota atteint"], ["soft", "Soft paywall"], ["unavailable", "Billing indisponible"]].map(([preview, label]) => <a key={preview} href={`/plus?preview=${preview}`} className="rounded-lg border border-fuchsia-800 px-3 py-2 text-xs font-bold text-fuchsia-100 hover:bg-fuchsia-950/40">{label}</a>)}
           <a href="/plus" className="rounded-lg border border-gray-700 px-3 py-2 text-xs font-bold text-gray-300">Page réelle</a>
         </div>
       </div>

@@ -710,7 +710,7 @@ async function showReminderIfDue(
   const registration =
     await navigator.serviceWorker.ready;
   await registration.showNotification(
-    "Knightly · Ta mission t’attend",
+    "Nox · Ta mission t’attend",
     {
       body: getReminderMessage(now),
       icon: "/favicon.ico",

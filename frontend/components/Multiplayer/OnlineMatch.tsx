@@ -430,8 +430,8 @@ function WaitingRoom({
     invitationUrl.searchParams.set("kind", "friend");
     invitationUrl.searchParams.set("invite", game.inviteCode);
     const shareData = {
-      title: "Duel Knightly",
-      text: `Rejoins mon duel Knightly avec le code ${game.inviteCode}.`,
+      title: "Duel Nox",
+      text: `Rejoins mon duel Nox avec le code ${game.inviteCode}.`,
       url: invitationUrl.toString(),
     };
     try {

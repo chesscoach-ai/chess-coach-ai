@@ -97,7 +97,7 @@ export default function CommunityHub({ currentUser, onPlay }: {
 }
 
 function GuestClanValue() {
-  return <section className="mx-auto max-w-3xl rounded-2xl border border-indigo-800/70 bg-gradient-to-br from-indigo-950/55 to-gray-900 p-6 text-center sm:p-8"><span className="text-4xl" aria-hidden="true">⚔️</span><p className="mt-3 text-xs font-black uppercase tracking-[0.16em] text-indigo-300">Clan Knightly</p><h2 className="mt-2 text-2xl font-black text-white">Progresse avec une petite troupe</h2><p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-gray-300">Jouez ensemble, lancez des défis amicaux et faites avancer un objectif commun. Le Clan reste gratuit pour tous.</p><Link href="/auth" className="mt-5 inline-flex min-h-12 items-center rounded-xl bg-indigo-600 px-5 font-black text-white">Créer mon compte</Link><p className="mt-3 text-xs text-gray-500">Consulter est simple ; rejoindre durablement demande un compte pour protéger la troupe.</p></section>;
+  return <section className="mx-auto max-w-3xl rounded-2xl border border-indigo-800/70 bg-gradient-to-br from-indigo-950/55 to-gray-900 p-6 text-center sm:p-8"><span className="text-4xl" aria-hidden="true">⚔️</span><p className="mt-3 text-xs font-black uppercase tracking-[0.16em] text-indigo-300">Clan Nox</p><h2 className="mt-2 text-2xl font-black text-white">Progresse avec une petite troupe</h2><p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-gray-300">Jouez ensemble, lancez des défis amicaux et faites avancer un objectif commun. Le Clan reste gratuit pour tous.</p><Link href="/auth" className="mt-5 inline-flex min-h-12 items-center rounded-xl bg-indigo-600 px-5 font-black text-white">Créer mon compte</Link><p className="mt-3 text-xs text-gray-500">Consulter est simple ; rejoindre durablement demande un compte pour protéger la troupe.</p></section>;
 }
 
 function ClanHome({ dashboard, inviteFromUrl, isLoading, onAction, onPrivacy, onNotice }: { dashboard: CommunityDashboard; inviteFromUrl: string; isLoading: boolean; onAction: (body: ClanAction) => Promise<boolean>; onPrivacy: (share: boolean) => Promise<boolean>; onNotice: (message: string) => void; }) {
@@ -107,7 +107,7 @@ function ClanHome({ dashboard, inviteFromUrl, isLoading, onAction, onPrivacy, on
   async function shareInvite() {
     if (!clan?.inviteCode) return;
     const url = `${window.location.origin}/?mode=multiplayer&kind=community&clanInvite=${encodeURIComponent(clan.inviteCode)}`;
-    const payload = { title: `Rejoins ${clan.name} sur Knightly`, text: `Notre troupe t’attend. Code : ${clan.inviteCode}`, url };
+    const payload = { title: `Rejoins ${clan.name} sur Nox`, text: `Notre troupe t’attend. Code : ${clan.inviteCode}`, url };
     trackBetaEvent("clan_invite_created");
     try {
       if (navigator.share) await navigator.share(payload);

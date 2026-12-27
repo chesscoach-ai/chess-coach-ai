@@ -5,7 +5,7 @@ const isLocalDevelopmentServer = serverUrl?.startsWith("http://") ?? false;
 
 const config: CapacitorConfig = {
   appId: "com.chessclan.app",
-  appName: "Knightly",
+  appName: "Nox",
   webDir: "mobile-shell",
   ...(serverUrl
     ? {

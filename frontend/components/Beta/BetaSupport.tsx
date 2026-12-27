@@ -38,7 +38,7 @@ export default function BetaSupport() {
     </div>
     {kind && <div className="fixed inset-0 z-[130] flex items-end justify-center bg-black/75 p-3 backdrop-blur-sm sm:items-center" role="dialog" aria-modal="true" aria-labelledby="beta-support-title">
       <section className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-gray-700 bg-gray-950 p-5 shadow-2xl sm:p-7">
-        <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-[0.15em] text-indigo-300">Knightly Beta</p><h2 id="beta-support-title" className="mt-1 text-2xl font-black text-white">{kind === "feedback" ? "Donner mon avis" : "Signaler un problème"}</h2></div><button type="button" aria-label="Fermer" onClick={() => setKind(null)} className="min-h-11 min-w-11 rounded-xl border border-gray-700 text-xl text-gray-300">×</button></div>
+        <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-[0.15em] text-indigo-300">Nox Beta</p><h2 id="beta-support-title" className="mt-1 text-2xl font-black text-white">{kind === "feedback" ? "Donner mon avis" : "Signaler un problème"}</h2></div><button type="button" aria-label="Fermer" onClick={() => setKind(null)} className="min-h-11 min-w-11 rounded-xl border border-gray-700 text-xl text-gray-300">×</button></div>
         {status === "sent" ? <div role="status" className="mt-6 rounded-2xl border border-emerald-800 bg-emerald-950/30 p-5 text-emerald-100">Merci. Ton retour aidera vraiment Nox à mieux accompagner ses prochains chevaliers.</div> :
         <form onSubmit={submit} className="mt-6 space-y-4">
           {kind === "feedback" ? <>

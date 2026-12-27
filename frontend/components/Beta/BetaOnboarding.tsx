@@ -7,7 +7,7 @@ import { trackBetaEvent } from "@/lib/beta/client";
 
 const STORAGE_KEY = "knightly:beta:onboarding:v1";
 const steps = [
-  ["Bienvenue dans Knightly", "Joue aux échecs avec Nox à tes côtés."],
+  ["Bienvenue sur l’échiquier", "Joue une partie avec moi. On regardera tes coups ensemble."],
   ["Nox t’explique tes coups", "Il te montre ce que tu as bien vu et ce que tu peux améliorer."],
   ["Il apprend à te connaître", "Tes difficultés deviennent de courtes missions personnalisées."],
   ["Vous progressez ensemble", "Quand tu progresses, Nox évolue lui aussi."],
