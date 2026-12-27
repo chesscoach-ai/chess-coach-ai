@@ -168,7 +168,7 @@ export default function OnlineGameHistory({
       onOpenReview(payload);
     } catch (requestError) {
       const message = requestError instanceof Error ? requestError.message : "Ce bilan ne peut pas être ouvert.";
-      if (message.includes("Knightly+") || message.includes("bilans gratuits")) {
+      if (message.includes("Nox+") || message.includes("Knightly+") || message.includes("bilans gratuits")) {
         setPlusOffer(true);
         setError("");
       } else {

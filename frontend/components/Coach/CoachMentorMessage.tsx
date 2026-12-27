@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 export default function CoachMentorMessage({
   name = "Nox",
-  eyebrow = "Compagnon Knightly",
+  eyebrow = "Compagnon Nox",
   title,
   children,
   compact = false,

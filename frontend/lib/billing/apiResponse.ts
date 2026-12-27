@@ -11,13 +11,13 @@ const messages: Record<string, string> = {
   BILLING_NOT_CONFIGURED:
     "Le paiement sera disponible dès que Stripe aura été configuré.",
   BILLING_PRICE_INVALID:
-    "Les tarifs Stripe doivent correspondre aux offres Knightly+ configurées.",
+    "Les tarifs Stripe doivent correspondre aux offres Nox+ configurées.",
   CHECKOUT_DISABLED:
-    "Knightly+ est en préparation. Aucun paiement ne peut être déclenché pour le moment.",
+    "Nox+ est en préparation. Aucun paiement ne peut être déclenché pour le moment.",
   INVALID_REQUEST:
     "La formule d’abonnement sélectionnée est invalide.",
   SUBSCRIPTION_REQUIRED:
-    "Un abonnement Knightly+ est nécessaire pour utiliser cette fonction.",
+    "Un abonnement Nox+ est nécessaire pour utiliser cette fonction.",
   FAIR_PLAY_RESTRICTED:
     "L’analyse et les conseils sont mis en pause pendant ta partie en ligne.",
   CUSTOMER_NOT_FOUND:

@@ -13,12 +13,12 @@ export default function AuthPage() {
     <main className="flex min-h-screen items-center justify-center bg-gray-950 px-4 py-10 text-white">
       <section className="w-full max-w-md rounded-3xl border border-gray-800 bg-gray-900 p-6 shadow-2xl sm:p-8">
         <Link href="/" className="text-sm text-blue-300 hover:text-blue-200">
-          ← Retour à Knightly
+          ← Retour à Nox
         </Link>
         <div className="mt-5 flex items-center gap-3">
           <Image
             src="/brand/knightly-mark.svg"
-            alt="Symbole Knightly, cavalier d’échecs"
+            alt="Symbole Nox, cavalier d’échecs"
             width={48}
             height={48}
             className="h-12 w-12 rounded-xl"
@@ -27,13 +27,13 @@ export default function AuthPage() {
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-indigo-300">
               AI Chess Companion
             </p>
-            <p className="text-2xl font-black">Knightly</p>
+            <p className="text-2xl font-black">Nox</p>
           </div>
         </div>
         <h1 className="mt-6 text-3xl font-bold">Retrouve ton espace de jeu</h1>
         <p className="mt-2 text-sm leading-6 text-gray-400">
           Crée ton compte pour retrouver tes parties, la mémoire de Nox et ta
-          Session du jour sur tous tes appareils. Knightly Free reste utile et
+          Session du jour sur tous tes appareils. Nox Free reste utile et
           aucun abonnement n’est activé automatiquement.
         </p>
 

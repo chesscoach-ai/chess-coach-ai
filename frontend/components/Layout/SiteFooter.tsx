@@ -14,7 +14,7 @@ export default function SiteFooter() {
   return (
     <footer className="border-t border-gray-800 bg-gray-950 px-4 py-6 text-gray-500">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 text-xs sm:flex-row sm:items-center sm:justify-between">
-        <div><p>© {new Date().getFullYear()} Knightly · Les échecs, sérieusement… sans se prendre trop au sérieux.</p><p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-gray-600">Beta {KNIGHTLY_BETA_VERSION}</p></div>
+        <div><p>© {new Date().getFullYear()} Nox · Les échecs, sérieusement… sans se prendre trop au sérieux.</p><p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-gray-600">Beta {KNIGHTLY_BETA_VERSION}</p></div>
         <BetaSupport />
         <nav
           aria-label="Informations légales"

@@ -4,7 +4,7 @@ import { LegalPage, LegalSection } from "@/components/Legal/LegalPage";
 import { getKnightlyPricing } from "@/lib/billing/pricing";
 
 export const metadata: Metadata = {
-  title: "Conditions d’abonnement | Knightly",
+  title: "Conditions d’abonnement | Nox",
 };
 
 export default function SalesTermsPage() {
@@ -16,14 +16,14 @@ export default function SalesTermsPage() {
     >
       <LegalSection title="Offre et prix">
         <p>
-          Knightly+ est en préparation. Les prix cibles ne deviennent des prix
+          Nox+ est en préparation. Les prix cibles ne deviennent des prix
           de vente qu’après alignement et validation explicite de la
           configuration Stripe. État actuel : {pricing.availability === "available" ? "offre disponible" : "paiement indisponible"}. Le multijoueur reste gratuit et aucune formule payante n’accorde d’avantage pendant une partie classée.
         </p>
       </LegalSection>
       <LegalSection title="Essai gratuit">
         <p>
-          Aucun essai temporel n’est activé automatiquement. Knightly Free
+          Aucun essai temporel n’est activé automatiquement. Nox Free
           propose actuellement trois bilans découverte, la Session du jour et
           les exercices libres pour permettre d’évaluer le produit sans carte
           bancaire. Les essais historiques déjà accordés restent honorés.

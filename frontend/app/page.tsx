@@ -37,7 +37,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Image
               src="/brand/knightly-mark.svg"
-              alt="Symbole Knightly, cavalier d’échecs"
+              alt="Symbole Nox, cavalier d’échecs"
               width={64}
               height={64}
               priority
@@ -47,7 +47,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
               <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-indigo-300 sm:text-xs sm:tracking-[0.22em]">
                 AI Chess Companion
               </p>
-              <div className="flex items-center gap-1.5 sm:gap-2"><h1 className="text-lg font-black text-white sm:mt-1 sm:text-3xl">Knightly</h1><span className="rounded-full border border-indigo-700/80 bg-indigo-950/60 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-[0.1em] text-indigo-200 sm:px-2 sm:text-[9px]">Beta</span></div>
+              <div className="flex items-center gap-1.5 sm:gap-2"><h1 className="text-lg font-black text-white sm:mt-1 sm:text-3xl">Nox</h1><span className="rounded-full border border-indigo-700/80 bg-indigo-950/60 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-[0.1em] text-indigo-200 sm:px-2 sm:text-[9px]">Beta</span></div>
               <p className="mt-1 hidden text-sm text-gray-400 md:block">
                 Joue, comprends et progresse à chaque partie.
               </p>

@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Knightly — AI Chess Companion",
-    short_name: "Knightly",
+    name: "Nox — AI Chess Companion",
+    short_name: "Nox",
     description:
       "Joue aux échecs, comprends tes coups et progresse avec un accompagnement adapté à ton niveau.",
     start_url: "/",

@@ -9,11 +9,11 @@ export const metadata: Metadata = {
       ? process.env.AUTH_URL
       : "http://localhost:3000",
   ),
-  title: "Knightly — AI Chess Companion",
+  title: "Nox — AI Chess Companion",
   description:
     "Joue aux échecs, comprends tes coups et progresse avec un accompagnement adapté à ton niveau.",
   manifest: "/manifest.webmanifest",
-  applicationName: "Knightly",
+  applicationName: "Nox",
   icons: {
     icon: [
       {
@@ -26,13 +26,13 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Knightly",
+    title: "Nox",
   },
   openGraph: {
     type: "website",
     locale: "fr_FR",
-    siteName: "Knightly",
-    title: "Knightly — AI Chess Companion",
+    siteName: "Nox",
+    title: "Nox — AI Chess Companion",
     description:
       "Joue aux échecs, comprends tes coups et progresse à chaque partie.",
     images: [
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
         url: "/brand/app-icon-512.png",
         width: 512,
         height: 512,
-        alt: "Knightly — AI Chess Companion",
+        alt: "Nox — AI Chess Companion",
       },
     ],
   },

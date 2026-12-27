@@ -13,7 +13,7 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(
       payload.title ||
-        "Knightly · À toi de jouer",
+        "Nox · À toi de jouer",
       {
         body:
           payload.body ||
