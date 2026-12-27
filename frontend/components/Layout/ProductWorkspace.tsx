@@ -349,7 +349,7 @@ export function MobileDock({
   onClan: () => void;
 }) {
   const itemClass =
-    "flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[10px] font-bold transition active:scale-95";
+    "flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[10px] font-bold transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300 motion-reduce:transition-none motion-reduce:active:scale-100";
 
   return (
     <nav
@@ -364,7 +364,7 @@ export function MobileDock({
           className={`${itemClass} ${
             pillar === "play"
               ? "bg-blue-600/20 text-blue-300"
-              : "text-gray-500"
+              : "text-gray-400"
           }`}
         >
           <DockIcon path="M8 5v14l11-7L8 5Z" />
@@ -377,7 +377,7 @@ export function MobileDock({
           className={`${itemClass} ${
             pillar === "progress"
               ? "bg-violet-600/20 text-violet-300"
-              : "text-gray-500"
+              : "text-gray-400"
           }`}
         >
           <DockIcon path="M12 3 4 7v10l8 4 8-4V7l-8-4Zm0 0v18M4 7l8 4 8-4" />
@@ -390,14 +390,27 @@ export function MobileDock({
           className={`${itemClass} ${
             pillar === "clan"
               ? "bg-red-700/20 text-red-300"
-              : "text-gray-500"
+              : "text-gray-400"
           }`}
         >
           <DockIcon path="M6 18 18 6M8 6l10 10M5 19l3-1-2-2-1 3Zm14-14-3 1 2 2 1-3Z" />
           Clan
         </button>
+        <button
+          type="button"
+          aria-label="Analyser avec Nox"
+          aria-current={pillar === "coach" ? "page" : undefined}
+          onClick={onCoach}
+          className={`${itemClass} border ${
+            pillar === "coach"
+              ? "border-violet-400 bg-violet-700 text-white"
+              : "border-violet-800 bg-gray-900 text-violet-300"
+          }`}
+        >
+          <DockIcon path="M9 18h6M10 22h4M8 2h8l2 7-6 7-6-7 2-7Z" />
+          Nox
+        </button>
       </div>
-      <button type="button" aria-label="Analyser avec Nox" aria-current={pillar === "coach" ? "page" : undefined} onClick={onCoach} className={`absolute -top-12 right-3 flex min-h-10 items-center gap-2 rounded-full border px-3 text-xs font-black shadow-lg backdrop-blur-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300 ${pillar === "coach" ? "border-violet-400 bg-violet-700 text-white" : "border-violet-800 bg-gray-950/95 text-violet-300"}`}><DockIcon path="M9 18h6M10 22h4M8 2h8l2 7-6 7-6-7 2-7Z" />Nox</button>
     </nav>
   );
 }
