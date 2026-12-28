@@ -1,3 +1,4 @@
+import { chapters, followingLesson } from "./path";
 import { describe, expect, it } from "vitest";
 import { Chess, validateFen } from "chess.js";
 import { ACADEMY_LESSONS } from "./curriculum";
@@ -56,5 +57,25 @@ describe("Les premiers pas", () => {
     expect(nextAcademyLessonIndex(restored)).toBe(1);
     const done = ACADEMY_LESSONS.reduce((p, lesson) => completeAcademyLesson(p, lesson.id), initial);
     expect(nextAcademyLessonIndex(done)).toBe(ACADEMY_LESSONS.length);
+  });
+});
+
+describe("Parcours de découverte", () => {
+  it("présente chaque identifiant v1 une seule fois dans l’ordre de reprise", () => {
+    expect(chapters.flatMap(chapter => chapter.steps.map(step => step.id)))
+      .toEqual(ACADEMY_LESSONS.map(lesson => lesson.id));
+  });
+
+  it("ne montre pas de bilan prématuré après le mat joué en premier", () => {
+    const progress = completeAcademyLesson(emptyAcademyProgress(), "checkmate");
+    expect(followingLesson(progress, 8)).toBe(0);
+    expect(followingLesson(progress, 7)).toBe(0);
+  });
+
+  it("saute les étapes réussies et permet le bilan après une révision", () => {
+    const completed = ACADEMY_LESSONS.reduce((p, item) => completeAcademyLesson(p, item.id), emptyAcademyProgress());
+    expect(followingLesson(completed, 0)).toBe(9);
+    const partial = { ...completed, completedIds: completed.completedIds.filter(id => id !== "bishop") };
+    expect(followingLesson(partial, 1)).toBe(4);
   });
 });
