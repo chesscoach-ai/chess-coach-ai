@@ -39,6 +39,7 @@ function verifyAlternative(move: ChessMoveData, review: Review) {
         review.best_variation_uci?.[0] !== best.lan) return null;
     return {
       played: describe(played), alternative: describe(best),
+      solution: best.lan, solutionFen: best.after, turn: best.color, pieceName: names[best.piece],
       arrow: { from: best.from as Square, to: best.to as Square },
       castle: best.isKingsideCastle() || best.isQueensideCastle(),
       pawnCapture: best.piece === "p" && Boolean(best.captured),

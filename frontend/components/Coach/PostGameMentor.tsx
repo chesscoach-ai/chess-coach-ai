@@ -1,3 +1,4 @@
+import ReplayMoment from "./ReplayMoment";
 import Link from "next/link";
 import NoxAvatar from "@/components/Nox/NoxAvatar";
 import type { NoxMission } from "@/lib/nox/missionTypes";
@@ -45,12 +46,19 @@ export default function PostGameMentor({ result, count, total, busy, error, retr
             : `l’évaluation passe de ${score(moment.before)} à ${score(moment.after)}. Écart de ${moment.loss.toLocaleString("fr-FR")} pion${moment.loss >= 2 ? "s" : ""}.`}</p>
         </div>
         <div>
-          <h3 className="font-bold text-teal-300">2 · Une autre possibilité</h3>
-          <p className="mt-1 font-bold text-white">{moment.alternative}.</p>
-          <p>{moment.loss === null
-            ? "Dans cette variante, Stockfish ne voit pas ce mat forcé."
-            : "Stockfish préfère ce coup pour conserver l’évaluation de départ."}</p>
-          <button type="button" className={button + " mt-2"} onClick={show}>Voir l’alternative sur le plateau</button>
+          <h3 className="font-bold text-teal-300">2 · À toi de jouer</h3>
+          {!error && !busy && count === total && <ReplayMoment
+            key={JSON.stringify([moment.index, moment.fen, moment.solution, moment.played])}
+            moment={moment}
+          />}
+          <details className="mt-2">
+            <summary className="cursor-pointer py-3 font-semibold text-indigo-200">Consulter l’alternative</summary>
+            <p className="mt-1 font-bold text-white">{moment.alternative}.</p>
+            <p>{moment.loss === null
+              ? "Dans cette variante, Stockfish ne voit pas ce mat forcé."
+              : "Stockfish préfère ce coup pour conserver l’évaluation de départ."}</p>
+            <button type="button" className={button + " mt-2"} onClick={show}>Voir l’alternative sur le plateau</button>
+          </details>
         </div>
         <div>
           <h3 className="font-bold text-teal-300">3 · À travailler</h3>
