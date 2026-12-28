@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { getNativePlatform, isNativeApp } from "@/lib/mobile/platform";
+import { androidBack } from "@/lib/mobile/back";
 import { resolveMobileRoute } from "@/lib/mobile/deepLinks";
 
 export default function MobileRuntime() {
@@ -68,8 +69,7 @@ export default function MobileRuntime() {
       await keep(App.addListener("appUrlOpen", ({ url }) => openRoute(url)));
       await keep(
         App.addListener("backButton", ({ canGoBack }) => {
-          if (canGoBack) window.history.back();
-          else void App.minimizeApp();
+          androidBack(canGoBack, document, () => void App.minimizeApp());
         }),
       );
       await keep(
@@ -112,9 +112,9 @@ export default function MobileRuntime() {
   return (
     <div
       role="status"
-      className="native-offline-banner fixed inset-x-3 top-3 z-[100] rounded-xl border border-amber-700 bg-amber-950/95 px-4 py-3 text-center text-sm font-bold text-amber-100 shadow-2xl"
+      className="mx-3 rounded-xl border border-amber-700 bg-amber-950/95 px-4 py-3 text-center text-sm font-bold text-amber-100 shadow-2xl"
     >
-      Connexion perdue — la partie reprendra dès que le royaume retrouvera du réseau.
+      Hors connexion. Vérifie la partie au retour du réseau.
     </div>
   );
 }
