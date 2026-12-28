@@ -1,3 +1,6 @@
+import { localMomentsEnabled } from "@/lib/review/receipt";
+import { localMoments } from "@/lib/nox/memoryStore";
+import { hasActiveCompetitiveGame } from "@/lib/multiplayer/gameStore";
 import "server-only";
 
 import { createHash } from "node:crypto";
@@ -53,6 +56,7 @@ export async function exportAccountData(
         email: playerId,
         name: playerName,
       },
+      savedMoments: !localMomentsEnabled() || await hasActiveCompetitiveGame(playerId) ? undefined : await localMoments(playerId),
       notice:
         "Export local limité : la base PostgreSQL n’est pas configurée.",
     };
@@ -212,6 +216,7 @@ export async function deleteAccountData(
 ): Promise<void> {
   const database = getPool();
   if (!database) {
+    if (localMomentsEnabled()) await localMoments(playerId, { remove: "all" });
     await deleteUserByEmail(playerId);
     return;
   }

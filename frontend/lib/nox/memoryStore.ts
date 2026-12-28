@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { currentMoments, limit, sameMoment, type SavedMoment } from "@/lib/review/saved";
 import "server-only";
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -13,6 +15,7 @@ import type {
 } from "@/lib/nox/memoryTypes";
 
 type LocalMemoryData = {
+  moments?: Record<string, SavedMoment[]>;
   profiles: Record<string, NoxMemoryProfile>;
   events: Record<string, LearningEvent>;
 };
@@ -45,6 +48,7 @@ async function readLocal(): Promise<LocalMemoryData> {
   try {
     const parsed = JSON.parse(await readFile(memoryFile, "utf8")) as Partial<LocalMemoryData>;
     return {
+      moments: parsed.moments,
       profiles: parsed.profiles ?? {},
       events: parsed.events ?? {},
     };
@@ -194,6 +198,7 @@ export async function resetNoxMemory(player: AuthenticatedPlayer): Promise<NoxMe
   if (!database) {
     return withLocalLock((data) => {
       delete data.profiles[player.id];
+      if (data.moments) delete data.moments[momentOwner(player.id)];
       for (const key of Object.keys(data.events)) {
         if (key.startsWith(`${player.id}:`)) delete data.events[key];
       }
@@ -261,4 +266,35 @@ function diagnosticsFromLocal(data: LocalMemoryData): NoxMemoryDiagnostics {
     milestones: profiles.reduce((sum, profile) => sum + profile.milestones.length, 0),
     persistence: "local-json",
   };
+}
+
+function momentOwner(id: string) {
+  return createHash("sha256").update("nox:saved:v1:" + id).digest("hex");
+}
+
+type MomentChange = { add: SavedMoment } | { remove: number | "all" };
+
+export async function localMoments(id: string, change?: MomentChange) {
+  const playerId = momentOwner(id);
+  if (getPostgresPool()) throw new Error("LOCAL_ONLY");
+  const read = (data: LocalMemoryData) => currentMoments(data.moments?.[playerId] ?? [], Date.now());
+  if (!change) {
+    const data = await readLocal();
+    const items = read(data);
+    if (items.length === (data.moments?.[playerId]?.length ?? 0)) return items;
+  }
+  return withLocalLock(async data => {
+    let items = read(data);
+    if (change && "add" in change && !items.some(item => sameMoment(item, change.add))) {
+      if (items.length >= limit) throw new Error("FULL");
+      items.unshift(change.add);
+    }
+    if (change && "remove" in change) {
+      items = change.remove === "all" ? [] : items.filter(item => item.savedAt !== change.remove);
+    }
+    data.moments ??= {};
+    if (items.length) data.moments[playerId] = items;
+    else delete data.moments[playerId];
+    return items;
+  });
 }

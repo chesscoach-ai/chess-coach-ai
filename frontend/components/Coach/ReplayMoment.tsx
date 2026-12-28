@@ -4,19 +4,19 @@ import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Chess, type Square } from "chess.js";
 import { Chessboard } from "react-chessboard";
 import { ReviewIdentity } from "@/components/Analysis/AnalysisAccess";
-import { replayMove, replaySolution, type Moment } from "@/lib/review/replay";
+import { replayMove, replaySolution, type ReplayPosition } from "@/lib/review/replay";
 
 const action = "min-h-11 rounded-xl bg-slate-800 px-3 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-teal-300";
 const primary = action + " bg-indigo-600 hover:bg-indigo-500";
 
-export default function ReplayMoment({ moment }: { moment: Moment }) {
+export default function ReplayMoment({ moment }: { moment: ReplayPosition }) {
   const identity = useContext(ReviewIdentity);
   const solvedFen = useMemo(() => replaySolution(moment), [moment]);
   if (!identity || !solvedFen) return null;
   return <Launcher key={identity} identity={identity} moment={moment} solvedFen={solvedFen} />;
 }
 
-type Challenge = { moment: Moment; solvedFen: string };
+type Challenge = { moment: ReplayPosition; solvedFen: string };
 
 function Launcher({ identity, ...challenge }: Challenge & { identity: string }) {
   const [status, setStatus] = useState<"idle" | "checking" | "open" | "denied">("idle");

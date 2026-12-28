@@ -2,9 +2,10 @@ import { Chess } from "chess.js";
 import type { postGameReview } from "./postGame";
 
 export type Moment = Extract<ReturnType<typeof postGameReview>, { state: "moment" }>;
+export type ReplayPosition = Pick<Moment, "fen" | "turn" | "solution" | "solutionFen" | "side" | "number" | "pieceName" | "alternative" | "arrow">;
 
 // Each attempt starts from the reviewed position, never the live game.
-export function replayMove(moment: Moment, from: string, to: string, promotion?: string) {
+export function replayMove(moment: ReplayPosition, from: string, to: string, promotion?: string) {
   try {
     const board = new Chess(moment.fen);
     if (board.isGameOver() || board.turn() !== moment.turn) return { kind: "stale" } as const;
@@ -21,7 +22,7 @@ export function replayMove(moment: Moment, from: string, to: string, promotion?:
   }
 }
 
-export function replaySolution(moment: Moment) {
+export function replaySolution(moment: ReplayPosition) {
   const { solution } = moment;
   const result = replayMove(moment, solution.slice(0, 2), solution.slice(2, 4), solution[4]);
   return result.kind === "verified" ? result.fen : null;

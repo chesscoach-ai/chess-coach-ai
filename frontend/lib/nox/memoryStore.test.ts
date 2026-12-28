@@ -1,3 +1,4 @@
+import { Chess } from "chess.js";
 import { mkdtemp, rm, readFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -58,5 +59,15 @@ describe("persistance locale de la mémoire Nox", () => {
     const stored = await readFile(path.join(temporaryDirectory, ".data", "nox-memory.json"), "utf8");
     expect(stored).not.toContain("exercise:one");
   });
-});
 
+  it("isole et déduplique les moments sans apprentissage et les efface au reset", async () => {
+    const item = { version: 1 as const, fen: new Chess().fen(), played: "e2e4", solution: "d2d4", savedAt: Date.now() };
+    const before = await store.getNoxMemory(playerA);
+    await store.localMoments(playerA.id, { add: item });
+    expect(await store.localMoments(playerA.id, { add: item })).toEqual([item]);
+    expect(await store.localMoments(playerB.id)).toEqual([]);
+    expect((await store.getNoxMemory(playerA)).profile.mastery).toEqual(before.profile.mastery);
+    await store.resetNoxMemory(playerA);
+    expect(await store.localMoments(playerA.id)).toEqual([]);
+  });
+});
