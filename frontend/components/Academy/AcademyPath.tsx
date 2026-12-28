@@ -47,6 +47,11 @@ export default function AcademyPath({ progress, localMessage, onOpen }: Props) {
           <span aria-hidden="true" className="text-2xl">→</span>
         </button>
       </section>
+      <Link href="/academy/game" className={`mt-3 flex min-h-14 items-center justify-between gap-2 rounded-2xl border border-teal-800 bg-teal-950/60 px-4 py-2 text-teal-100 ${focus}`}>
+        <span><strong className="block">Ma première partie avec Nox</strong>
+          <span className="text-sm">Ordinateur débutant · Sans classement</span></span>
+        <span aria-hidden="true">→</span>
+      </Link>
       <ol aria-label="Chapitres" className="mt-3 space-y-3">
         {chapters.map(({ title, steps }, i) => (
           <li key={title} className="rounded-2xl border border-slate-700 bg-slate-900 px-3 py-3">
