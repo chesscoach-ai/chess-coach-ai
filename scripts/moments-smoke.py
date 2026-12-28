@@ -1,4 +1,4 @@
-"""Local Next dev only. Creates two synthetic accounts and writes three PNGs in cwd."""
+"""Local Next dev only. Creates two synthetic accounts and writes seven PNGs in cwd."""
 from playwright.sync_api import sync_playwright
 import secrets, os, shutil
 base = 'http://localhost:' + str(int(os.getenv('NOX_LOCAL_PORT', '3003')))
@@ -67,23 +67,36 @@ with sync_playwright() as pw:
     assert white.request.get(url, headers=headers(white)).json() == []
     print('saved & isolated')
     p.reload()
-    panel.locator('summary').click()
-    panel.evaluate("e=>e.scrollIntoView({block:'center'})")
-    p.wait_for_timeout(500)
-    p.screenshot(path='saved.png')
-    panel.get_by_text('Rejouer ce moment').click()
-    d = p.locator('dialog[open]')
-    d.wait_for()
-    squares = d.locator('[data-square]')
-    assert squares.count() == 64
-    for square in squares.all():
-        assert square.evaluate('(el)=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}')
-    p.screenshot(path='replay.png')
+    daily = panel.get_by_role('region', name='Révision du jour')
+    for size in (360, 390, 1366):
+        p.set_viewport_size(dict(width=size, height=844))
+        daily.evaluate("e=>e.scrollIntoView({block:'center'})")
+        p.wait_for_timeout(500)
+        p.screenshot(path=f'daily-{size}.png')
+        daily.get_by_role('button', name='Réviser avec Nox').click()
+        d = p.locator('dialog[open]')
+        d.wait_for()
+        squares = d.locator('[data-square]')
+        assert squares.count() == 64
+        assert squares.evaluate_all("""els=>els.every(el=>{
+            const r=el.getBoundingClientRect()
+            return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+        })""")
+        p.screenshot(path=f'replay-{size}.png')
+        d.get_by_text('Voir la solution').click()
+        d.get_by_text('Retour à la revue').click()
+        assert daily.get_by_text('Coup retrouvé', exact=False).count() == 0
+        print('checked', size)
+    daily.get_by_text('Réviser avec Nox').click()
     move = data[0]['solution']
     d.locator('input').fill(move[:2] + ' ' + move[2:])
     d.locator('input').press('Enter')
     d.get_by_text('Coup vérifié !').wait_for()
     print('replay ok')
+    d.get_by_text('Retour à la revue').click()
+    daily.get_by_text('Coup retrouvé', exact=False).wait_for()
+    daily.get_by_text('Réessayer').click()
+    d.wait_for()
     second = start()
     try:
         assert p.request.get(url, headers=h).status == 409
