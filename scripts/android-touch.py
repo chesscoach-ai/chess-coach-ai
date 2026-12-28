@@ -3,6 +3,30 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 from shutil import which
 from tempfile import mkdtemp
+from argparse import ArgumentParser
+from zipfile import ZipFile
+from subprocess import check_output
+
+parser = ArgumentParser()
+parser.add_argument("--apk", type=Path, help="Check offline harness only. Requires aapt2.")
+parser.add_argument("--aapt2", default="aapt2")
+args = parser.parse_args()
+page = Path("docs/nox-touch.html").read_bytes()
+if args.apk:
+    def dump(field):
+        return check_output([args.aapt2, "dump", field, str(args.apk)], text=True)
+    metadata = dump("badging")
+    assert "package: name='org.noxlocal.touchcheck'" in metadata
+    assert "launchable-activity: name='org.noxlocal.touchcheck.TouchActivity'" in metadata
+    assert "targetSdkVersion:'36'" in metadata
+    assert "uses-permission" not in dump("permissions")
+    with ZipFile(args.apk) as archive:
+        assert archive.read("classes.dex").startswith(b"dex")
+        assert [x for x in archive.namelist() if x.startswith("assets/")] == ["assets/nox-touch.html"]
+        bundled = archive.read("assets/nox-touch.html")
+        assert page == bundled
+        page = bundled
+
 out = Path(mkdtemp(prefix='nox-touch-'))
 print(out)
 
@@ -37,7 +61,7 @@ with sync_playwright() as pw:
         errors = []
         p.on('pageerror', lambda e: errors.append(e))
         p.context.set_offline(True)
-        p.set_content(Path('docs/nox-touch.html').read_text())
+        p.set_content(page.decode('utf-8'))
         board(p)
         play(p, 'e2', 'e4')
         p.get_by_text('Coup légal', exact=False).wait_for()
@@ -52,6 +76,10 @@ with sync_playwright() as pw:
         board(p)
         p.screenshot(path=out / f'off{w}.png')
         print('offline', w)
+        if args.apk:
+            assert not errors, errors
+            p.close()
+            continue
         p.context.set_offline(False)
         p.route('**/*', lambda r: r.continue_() if r.request.url.startswith('http://localhost:3005/') else r.abort())
         p.set_default_timeout(45000)
