@@ -16,3 +16,5 @@ frontend/.data/
 frontend/.env.local
 frontend/*.tsbuildinfo
 frontend/android/.idea/
+
+scripts/__pycache__/
