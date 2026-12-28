@@ -9,10 +9,13 @@ export function useNoxMemory() {
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
+    setMemory(null);
     setLoading(true);
     try {
       const response = await fetch("/api/nox/memory", { cache: "no-store" });
       if (response.ok) setMemory((await response.json()) as NoxMemoryEnvelope);
+    } catch {
+      setMemory(null);
     } finally {
       setLoading(false);
     }
@@ -36,9 +39,18 @@ export function useNoxMemory() {
   }, []);
 
   const reset = useCallback(async () => {
-    const response = await fetch("/api/nox/memory", { method: "DELETE" });
-    if (response.ok) setMemory((await response.json()) as NoxMemoryEnvelope);
-    return response.ok;
+    setMemory(null);
+    try {
+      const response = await fetch("/api/nox/memory", { method: "DELETE" });
+      if (!response.ok) return false;
+      setMemory(await response.json() as NoxMemoryEnvelope);
+      if (typeof BroadcastChannel !== "undefined") {
+        const channel = new BroadcastChannel("nox:reset");
+        channel.postMessage("invalidate");
+        channel.close();
+      }
+      return true;
+    } catch { return false; }
   }, []);
 
   return { memory, loading, refresh, reset };

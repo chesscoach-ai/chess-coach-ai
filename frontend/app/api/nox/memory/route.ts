@@ -1,3 +1,4 @@
+import { changedPlayer } from "@/lib/nox/playerScope";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 
@@ -23,8 +24,10 @@ const eventSchema = z.object({
   sourceId: z.string().min(3).max(160),
 });
 
-export async function GET() {
-  return Response.json(await getNoxMemory(await getAuthenticatedPlayer()), {
+export async function GET(request: Request) {
+  const player = await getAuthenticatedPlayer();
+  if (changedPlayer(request, player?.id)) return new Response(null, { status: 412 });
+  return Response.json(await getNoxMemory(player), {
     headers: { "Cache-Control": "no-store, max-age=0" },
   });
 }
@@ -52,8 +55,9 @@ export async function POST(request: Request) {
   );
 }
 
-export async function DELETE() {
+export async function DELETE(request: Request) {
   const player = await getAuthenticatedPlayer();
+  if (changedPlayer(request, player?.id)) return new Response(null, { status: 412 });
   if (!player) {
     return Response.json({ message: "Connexion requise." }, { status: 401 });
   }

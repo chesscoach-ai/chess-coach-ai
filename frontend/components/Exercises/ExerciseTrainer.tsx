@@ -1,11 +1,14 @@
 "use client";
 
 import {
+  useContext,
   useEffect,
   useRef,
   useState,
 } from "react";
 
+import AnalysisAccess, { ReviewIdentity } from "@/components/Analysis/AnalysisAccess";
+import { scopeOf } from "@/lib/nox/dailySessionStorage";
 import ExerciseBoard from "@/components/Exercises/ExerciseBoard";
 import NoxShell from "@/components/Nox/NoxShell";
 
@@ -44,13 +47,18 @@ function convertMoveToUci(
     .toLowerCase();
 }
 
-export default function ExerciseTrainer({
+type TrainerProps = { embedded?: boolean; onExit?: () => void };
+
+export default function ExerciseTrainer(props: TrainerProps) {
+  return <AnalysisAccess><VerifiedTrainer {...props} /></AnalysisAccess>;
+}
+
+function VerifiedTrainer({
   embedded = false,
   onExit,
-}: {
-  embedded?: boolean;
-  onExit?: () => void;
-} = {}) {
+}: TrainerProps) {
+  const identity = useContext(ReviewIdentity);
+  const scope: string | null = identity ? JSON.parse(identity)[1] : null;
   const [session, setSession] =
     useState<ExerciseSession | null>(null);
   const [learningProfile, setLearningProfile] =
@@ -71,13 +79,17 @@ export default function ExerciseTrainer({
 
   useEffect(() => {
     const loadId = window.setTimeout(() => {
-      setSession(getExerciseSession());
+      const saved = getExerciseSession();
+      const owner = saved?.dailySessionId && scopeOf(saved.dailySessionId);
+      if (owner && owner !== scope) return;
+      setSession(saved);
     }, 0);
 
     return () => window.clearTimeout(loadId);
-  }, []);
+  }, [scope]);
 
   useEffect(() => {
+    if (!scope || scope === "guest") return;
     const controller = new AbortController();
     void fetch("/api/learning/profile", {
       cache: "no-store",
@@ -94,7 +106,7 @@ export default function ExerciseTrainer({
         // L’exercice reste jouable avec un coaching local sans profil.
       });
     return () => controller.abort();
-  }, []);
+  }, [scope]);
 
   useEffect(() => {
     if (session) {
@@ -170,13 +182,14 @@ export default function ExerciseTrainer({
         );
       }
     }
+    if (session.missionId && scope === "guest") return;
     void fetch(
       session.missionId ? "/api/nox/missions" : "/api/progression/exercises",
       {
         method: "POST",
         headers: {
-          "Content-Type":
-            "application/json",
+          "Content-Type": "application/json",
+          ...(session.missionId && scope ? { "X-Nox-Scope": scope } : {}),
         },
         body: JSON.stringify(session.missionId ? {
           action: "result",
@@ -200,7 +213,7 @@ export default function ExerciseTrainer({
         // La progression locale reste disponible hors ligne.
         // La synchronisation classée reprendra à la prochaine session.
       });
-  }, [refreshNoxMemory, refreshNoxProgression, session]);
+  }, [refreshNoxMemory, refreshNoxProgression, session, scope]);
 
   function handleMovePlayed(
     move: ExerciseMove,
