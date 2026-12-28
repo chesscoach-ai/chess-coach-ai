@@ -1,0 +1,40 @@
+plugins {
+    id 'com.android.application' version '8.13.0'
+}
+
+// Isolated test harness. Never read the main app's configuration or signing files.
+android {
+    namespace 'org.noxlocal.touchcheck'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'org.noxlocal.touchcheck'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '3.5B-test'
+    }
+}
+
+androidComponents {
+    beforeVariants(selector().withBuildType('release')) { variant ->
+        variant.enable = false
+    }
+    onVariants(selector().withBuildType('debug')) { variant ->
+        def copyPage = tasks.register('copyTouchPage', CopyTouchPage) {
+            page.set(layout.projectDirectory.file('../docs/nox-touch.html'))
+        }
+        variant.sources.assets.addGeneratedSourceDirectory(copyPage, { it.outputDir })
+    }
+}
+
+abstract class CopyTouchPage extends DefaultTask {
+    @InputFile abstract RegularFileProperty getPage()
+    @OutputDirectory abstract DirectoryProperty getOutputDir()
+
+    @TaskAction void copy() {
+        project.sync {
+            from page
+            into outputDir
+        }
+    }
+}
