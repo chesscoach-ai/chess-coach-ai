@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { createContext, useEffect, useState, type ReactNode } from "react";
+
+export const ReviewIdentity = createContext<string | null>(null);
 
 // The same no-store check as the Academy covers the entire analysis surface,
 // including advice already rendered before a game started in another tab.
 export default function AnalysisAccess({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<"checking" | "ready" | "blocked" | "changed" | "offline">("checking");
+  const [scope, setScope] = useState<string | null>(null);
   const [masked, setMasked] = useState(false);
   useEffect(() => {
     let identity: string | undefined;
@@ -24,6 +27,7 @@ export default function AnalysisAccess({ children }: { children: ReactNode }) {
         if (!response.ok || access.allowed !== true) return setStatus("offline");
         const current = JSON.stringify([access.authenticated, access.scope]);
         identity ??= current;
+        setScope(current);
         changed = current !== identity;
         setMasked(false);
         setStatus(changed ? "changed" : "ready");
@@ -60,7 +64,7 @@ export default function AnalysisAccess({ children }: { children: ReactNode }) {
       window.removeEventListener("focus", check);
     };
   }, []);
-  if (status === "ready") return <div hidden={masked}>{children}</div>;
+  if (status === "ready") return <ReviewIdentity.Provider value={masked ? null : scope}><div hidden={masked}>{children}</div></ReviewIdentity.Provider>;
   return <section role="status" className="rounded-xl border border-slate-700 bg-gray-900 p-4 text-slate-100">
     {status === "checking" && "Vérification de l’accès…"}
     {status === "blocked" && "Analyse en pause pendant la partie en ligne."}

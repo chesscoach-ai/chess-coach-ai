@@ -1,3 +1,4 @@
+import { replayMove, replaySolution } from "./replay";
 import { ChessEngine } from "@/services/chess/ChessEngine";
 import { Chess } from "chess.js";
 import { describe, expect, it } from "vitest";
@@ -93,4 +94,42 @@ it("conserve un PGN nul après un import invalide sans inventer de tournant", ()
   expect(engine.getResult()).toBe("1/2-1/2");
   const { moves, reviews } = fixture("Nf3 Nf6 Ng1 Ng8 Nf3 Nf6 Ng1 Ng8");
   expect(postGameReview(moves, reviews).state).toBe("none");
+});
+
+describe("rejouer une alternative vérifiée", () => {
+  function blackMoment() {
+    const { moves, reviews, mistake } = fixture();
+    mistake(5, "g7g6");
+    const result = postGameReview(moves, reviews, "black");
+    if (result.state !== "moment") throw new Error(result.state);
+    return result;
+  }
+
+  it("distingue illégal, autre légal et solution, sans modifier la position noire", () => {
+    const moment = blackMoment();
+    expect(moment.turn).toBe("b");
+    expect(replayMove(moment, "g7", "g4").kind).toBe("illegal");
+    expect(replayMove(moment, "g8", "f6").kind).toBe("other");
+    const expected = new Chess(moment.fen).move("g6").after;
+    expect(replayMove(moment, "g7", "g6")).toEqual({ kind: "verified", fen: expected });
+    expect(replaySolution(moment)).toBe(expected);
+    expect(new Chess(moment.fen).get("g7")?.color).toBe("b");
+  });
+
+  it("rejette les positions et solutions périmées ou illégales", () => {
+    const m = blackMoment();
+    for (const change of [{ fen: "invalid" }, { fen: new Chess().fen() }, { solution: "g7g5" }, { solution: "g7g3" }, { solution: "g7g6q" }]) {
+      expect(replaySolution({ ...m, ...change })).toBeNull();
+    }
+  });
+
+  it("attend le choix de promotion et vérifie le suffixe UCI", () => {
+    const { moves, reviews, mistake } = fixture("Kb2 Kg7 Ka3 Kh6 Kb4 Kg5 a8=N", "7k/P7/8/8/8/8/8/K7 w - - 0 1");
+    mistake(6, "a7a8q");
+    const m = postGameReview(moves, reviews);
+    if (m.state !== "moment") throw new Error(m.state);
+    expect(replayMove(m, "a7", "a8").kind).toBe("promotion");
+    expect(replayMove(m, "a7", "a8", "n").kind).toBe("other");
+    expect(replayMove(m, "a7", "a8", "q").kind).toBe("verified");
+  });
 });
