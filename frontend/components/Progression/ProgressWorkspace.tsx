@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { MissionSession } from "@/components/Coach/DailyCoachMission";
 import type { CurrentUser } from "@/components/Layout/ProductWorkspace";
 import NoxNotebook from "@/components/Nox/NoxNotebook";
-import NoxAvatar from "@/components/Nox/NoxAvatar";
+import LessonTrack from "@/components/Academy/LessonTrack";
+import NoxStage from "@/components/Nox/NoxStage";
 import ActivityStreak from "@/components/Statistics/ActivityStreak";
 import PlayerStatistics from "@/components/Statistics/PlayerStatistics";
 import { PGN_EXAMPLES } from "@/data/pgn/examples";
@@ -25,7 +26,7 @@ const tones = {
   "À découvrir": "text-slate-300", "À travailler": "text-amber-300",
   "En progrès": "text-sky-300", "Maîtrisée": "text-emerald-300",
 };
-const primary = "mt-3 inline-flex w-full min-h-12 items-center justify-center rounded-xl bg-indigo-600 px-4 font-bold text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-teal-300";
+const primary = "mt-3 inline-flex w-full min-h-12 items-center justify-center rounded-2xl bg-teal-300 px-4 font-black text-slate-950 shadow-[0_4px_0_#13877f] hover:bg-teal-200 motion-safe:active:translate-y-0.5 active:shadow-none focus-visible:outline-2 focus-visible:outline-teal-300";
 const panel = "rounded-2xl border border-slate-800 bg-slate-900/70";
 const summary = "cursor-pointer p-4 text-sm font-bold text-indigo-100";
 const messages = {
@@ -81,20 +82,21 @@ export default function ProgressWorkspace({ currentUser, onOpenExercises }: { cu
 
   return (
     <div id="progression-workspace" className="mx-auto max-w-4xl scroll-mt-20 space-y-4 pb-14">
-      <section className="rounded-3xl border border-indigo-800 bg-linear-to-br from-indigo-950 via-slate-900 to-slate-950 p-4 sm:p-6">
+      <section className="overflow-hidden rounded-[28px] border border-indigo-500/60 bg-linear-to-br from-[#32296a] via-[#201d50] to-[#11162e] p-4 sm:p-6">
         <div className="flex items-center gap-3">
-          <NoxAvatar rank={rank.rank} rankLabel={rank.rankLabel} size="compact" state="tip" />
+          <NoxStage rank={rank.rank} compact />
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-teal-300">Progresser · {currentUser ? "Objectif" : "Découverte"}</p>
             <p className="mt-1 text-sm font-semibold text-indigo-200">Nox · {rank.rankLabel}</p>
+            <h1 className="mt-1 text-xl font-black leading-tight text-white sm:text-2xl">{goal}</h1>
           </div>
         </div>
-        <h1 className="mt-3 text-xl font-black text-white sm:text-2xl">{goal}</h1>
         <p className="mt-1 text-sm leading-5 text-slate-300">{reason}</p>
         {academy ? <Link className={primary} href="/academy">Ouvrir l’Académie</Link>
           : <button className={primary} onClick={daily ? openSession : onOpenExercises}>
             {daily ? session.status === "started" ? "Reprendre ma session" : "Ouvrir la session du jour" : "Choisir un exercice"}
           </button>}
+        {lessons && <div className="mt-5"><LessonTrack completed={lessons} /></div>}
         <p className="mt-3 text-xs leading-5 text-slate-300">
           Académie · {lessons ? next ? `${lessons.length}/${ACADEMY_LESSONS.length} leçons sur cet appareil` : "Parcours terminé" : "Suivi local indisponible"}.
           {" "}Les leçons et les rejeux guidés ne valident pas la maîtrise autonome.
