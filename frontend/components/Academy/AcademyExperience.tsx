@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { Chessboard } from "react-chessboard";
 
 import { academyBack } from "@/lib/mobile/back";
+import styles from "./Lesson.module.css";
 import AcademyPath from "./AcademyPath";
 import { followingLesson } from "@/lib/academy/path";
 import NoxAvatar from "@/components/Nox/NoxAvatar";
@@ -18,6 +19,7 @@ const primary = BUTTON + " bg-indigo-600 text-white hover:bg-indigo-500";
 const secondary = BUTTON + " border border-gray-700 bg-gray-900 text-gray-200 hover:border-indigo-500";
 
 export default function AcademyExperience({ scope, authenticated }: { scope: string | null; authenticated: boolean }) {
+  const boardRef = useRef<HTMLDivElement>(null);
   const storageKey = scope ? `nox:academy:progress:v1:${scope}` : null;
   const [progress, setProgress] = useState<AcademyProgress | null>(null);
   const [index, setIndex] = useState<number | null>(null);
@@ -128,7 +130,13 @@ export default function AcademyExperience({ scope, authenticated }: { scope: str
     }
     setProgress(next);
     window.requestAnimationFrame(() => {
-      document.getElementById("academy-next")?.focus({ preventScroll: true });
+      const action = document.getElementById("academy-next");
+      action?.focus({ preventScroll: true });
+      // Closing the keyboard form can leave the footer in view and push rank 8 offscreen.
+      const board = boardRef.current;
+      if (board && getComputedStyle(board).position === "sticky") {
+        action?.scrollIntoView({ block: "end", behavior: "instant" });
+      }
     });
     return true;
   }
@@ -194,7 +202,7 @@ export default function AcademyExperience({ scope, authenticated }: { scope: str
   const message = feedback === "select" ? `Commence par la pièce blanche en ${lesson.from}.` : feedback === "correct" ? lesson.success : feedback === "illegal" ? "Ce déplacement est impossible. Essaie une des cases marquées." : feedback === "other_legal" ? "Ce coup est légal ! Pour cette leçon, essaie la destination demandée." : "Essaie le déplacement demandé. Je peux te donner un indice.";
   const state = finishedStep ? "success" : feedback === "illegal" || feedback === "other_legal" ? "tip" : "idle";
 
-  return <main className="mx-auto max-w-[1080px] px-3 py-4 text-white sm:px-6 sm:py-7">
+  return <main className={styles.lesson + " mx-auto max-w-[1080px] px-3 py-4 text-white sm:px-6 sm:py-7"}>
     <header className="mb-3 space-y-2">
       <div className="flex items-center justify-between gap-3">
         <button type="button" onClick={() => goTo(null)} className={secondary}>← Parcours</button>
@@ -210,7 +218,7 @@ export default function AcademyExperience({ scope, authenticated }: { scope: str
         <h1 tabIndex={-1} className="text-xl font-black sm:text-2xl">{lesson.title}</h1>
         <p className="text-sm leading-6 text-gray-300">{lesson.rule}</p>
         <p className="text-base font-semibold leading-6 text-white">{lesson.task}</p>
-        <div className="mx-auto aspect-square w-full max-w-[min(60dvh,640px)] overflow-hidden rounded-2xl border border-gray-700 shadow-xl" aria-label="Échiquier d’apprentissage">
+        <div ref={boardRef} className={styles.board + " mx-auto aspect-square w-full max-w-[min(60dvh,640px)] overflow-hidden rounded-2xl border border-gray-700 shadow-xl"} aria-label="Échiquier d’apprentissage">
           <Chessboard
             options={{
               position: resultFen ?? lesson.fen,
