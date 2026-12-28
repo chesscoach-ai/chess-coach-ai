@@ -14,6 +14,8 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: "any",
     categories: ["games", "education", "sports"],
     icons: [
+      { src: "/brand/app-icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/brand/app-icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
       {
         src: "/brand/knightly-mark.svg",
         sizes: "any",
