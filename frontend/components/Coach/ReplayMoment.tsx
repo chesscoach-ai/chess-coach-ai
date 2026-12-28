@@ -9,16 +9,18 @@ import { replayMove, replaySolution, type ReplayPosition } from "@/lib/review/re
 const action = "min-h-11 rounded-xl bg-slate-800 px-3 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-teal-300";
 const primary = action + " bg-indigo-600 hover:bg-indigo-500";
 
-export default function ReplayMoment({ moment }: { moment: ReplayPosition }) {
+type ReplayOptions = { label?: string; onVerified?: () => void };
+
+export default function ReplayMoment({ moment, ...options }: { moment: ReplayPosition } & ReplayOptions) {
   const identity = useContext(ReviewIdentity);
   const solvedFen = useMemo(() => replaySolution(moment), [moment]);
   if (!identity || !solvedFen) return null;
-  return <Launcher key={identity} identity={identity} moment={moment} solvedFen={solvedFen} />;
+  return <Launcher {...options} key={identity} identity={identity} moment={moment} solvedFen={solvedFen} />;
 }
 
-type Challenge = { moment: ReplayPosition; solvedFen: string };
+type Challenge = ReplayOptions & { moment: ReplayPosition; solvedFen: string };
 
-function Launcher({ identity, ...challenge }: Challenge & { identity: string }) {
+function Launcher({ identity, label = "Rejouer ce moment", ...challenge }: Challenge & { identity: string }) {
   const [status, setStatus] = useState<"idle" | "checking" | "open" | "denied">("idle");
   const button = useRef<HTMLButtonElement>(null);
 
@@ -40,7 +42,7 @@ function Launcher({ identity, ...challenge }: Challenge & { identity: string }) 
 
   return <>
     <button ref={button} type="button" className={primary + " mt-2 w-full"} onClick={launch} disabled={status === "checking"}>
-      {status === "checking" ? "Vérification…" : "Rejouer ce moment"}
+      {status === "checking" ? "Vérification…" : label}
     </button>
     {status === "denied" && <p role="alert">Accès non confirmé. Vérifie ta connexion et termine toute partie en ligne.</p>}
     {status === "open" && <ReplayDialog {...challenge} close={() => {
@@ -50,7 +52,7 @@ function Launcher({ identity, ...challenge }: Challenge & { identity: string }) 
   </>;
 }
 
-function ReplayDialog({ moment, solvedFen, close }: Challenge & { close: () => void }) {
+function ReplayDialog({ moment, solvedFen, close, onVerified }: Challenge & { close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [round, setRound] = useState(0);
   useEffect(() => {
@@ -64,11 +66,11 @@ function ReplayDialog({ moment, solvedFen, close }: Challenge & { close: () => v
       <h2 id="replay-title" className="font-bold text-teal-300">À toi de jouer</h2>
       <button className={action} onClick={close}>Retour à la revue</button>
     </div>
-    <Attempt key={round} moment={moment} solvedFen={solvedFen} reset={() => setRound(n => n + 1)} />
+    <Attempt onVerified={onVerified} key={round} moment={moment} solvedFen={solvedFen} reset={() => setRound(n => n + 1)} />
   </dialog>;
 }
 
-function Attempt({ moment, solvedFen, reset }: Challenge & { reset: () => void }) {
+function Attempt({ moment, solvedFen, reset, onVerified }: Challenge & { reset: () => void }) {
   const board = useMemo(() => new Chess(moment.fen), [moment.fen]);
   const [selected, select] = useState<string | null>(null);
   const [end, setEnd] = useState<"found" | "shown" | null>(null);
@@ -87,6 +89,7 @@ function Attempt({ moment, solvedFen, reset }: Challenge & { reset: () => void }
       say("Choisis la pièce de promotion.");
     } else if (result.kind === "verified") {
       setEnd("found");
+      onVerified?.();
     } else if (result.kind === "other") {
       say(`${from} → ${to} est légal. La revue propose un autre coup. Essaie encore.`);
     } else if (result.kind === "illegal") {

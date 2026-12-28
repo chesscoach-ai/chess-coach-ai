@@ -3,6 +3,7 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import { ReviewIdentity } from "@/components/Analysis/AnalysisAccess";
 import { limit, restoreMoment, sameMoment, type SavedMoment } from "@/lib/review/saved";
+import DailyReview from "./DailyReview";
 import ReplayMoment from "./ReplayMoment";
 
 type Candidate = Pick<SavedMoment, "fen" | "played" | "solution"> & { gameId: string; proof: string };
@@ -100,6 +101,7 @@ function Collection({ scope, candidate }: { scope: string; candidate?: Candidate
         : <button className={button + " w-full"} onClick={() => void change()}>Garder ce moment</button>}
     </div>}
     <p role="status">{message || (saved ? "Ce moment est déjà gardé." : "")}</p>
+    {!!items.length && <DailyReview items={items} />}
     {!!items.length && <details>
       <summary className="cursor-pointer py-3 font-bold text-teal-200">Mes moments clés · {items.length}/{limit}</summary>
       <p>Exercices guidés sans points. Les positions expirent après 90 jours.</p>
