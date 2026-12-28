@@ -17,13 +17,14 @@ import { getTrainingActivity } from "@/lib/pgnExerciseProgress";
 const LAST_ACTIVE_KEY = "knightly:ritual:last-active-at:v1";
 const ACTIVE_GAME_KEY = "chess-coach-active-online-game";
 
-export default function KnightlyRitualCard({ currentUser, mission, dailySession, onPlay, onProgress, onDiscover }: {
+export default function KnightlyRitualCard({ currentUser, mission, dailySession, onPlay, onProgress, onDiscover, onLearn }: {
   currentUser: CurrentUser | null;
   mission: NoxMission | null;
   dailySession: NoxDailySession | null;
   onPlay: (resume: boolean) => void;
   onProgress: () => void;
   onDiscover: () => void;
+  onLearn?: () => void;
 }) {
   const [state, setState] = useState<{ recommendation: NoxReturnRecommendation; summary: NoxWeeklySummary; preview: boolean; progression: NoxProgressionSnapshot | null } | null>(null);
   const [previewNotice, setPreviewNotice] = useState("");
@@ -104,12 +105,13 @@ export default function KnightlyRitualCard({ currentUser, mission, dailySession,
     if (state.recommendation.moment) trackBetaEvent("nox_progress_moment_viewed");
   }, [state]);
 
-  const action = useMemo(() => ({ onPlay, onProgress, onDiscover }), [onDiscover, onPlay, onProgress]);
+  const action = useMemo(() => ({ onPlay, onProgress, onDiscover, onLearn }), [onDiscover, onPlay, onProgress, onLearn]);
   function perform(type: RitualActionType) {
     if (!state) return;
     if (state.preview) { setPreviewNotice("Aperçu DEV : la navigation est simulée et aucune donnée réelle n’est modifiée."); return; }
     try { trackBetaEvent("resume_action_clicked"); } catch { /* Navigation remains available without local storage. */ }
-    if (type === "resume_session" || type === "start_session" || type === "start_mission" || type === "discover_training") action.onProgress();
+    if (type === "discover_training") (action.onLearn ?? action.onProgress)();
+    else if (type === "resume_session" || type === "start_session" || type === "start_mission") action.onProgress();
     else if (type === "discover_position") action.onDiscover();
     else action.onPlay(type === "resume_game");
   }
