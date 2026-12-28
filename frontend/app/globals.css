@@ -47,10 +47,6 @@ html[data-native-app="true"] textarea {
   -webkit-user-select: text;
 }
 
-html[data-native-app="true"] .native-offline-banner {
-  top: calc(0.75rem + env(safe-area-inset-top));
-}
-
 html[data-native-app="true"] .native-sticky-top {
   top: env(safe-area-inset-top);
 }

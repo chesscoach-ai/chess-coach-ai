@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { Chessboard } from "react-chessboard";
 
+import { academyBack } from "@/lib/mobile/back";
 import AcademyPath from "./AcademyPath";
 import { followingLesson } from "@/lib/academy/path";
 import NoxAvatar from "@/components/Nox/NoxAvatar";
@@ -28,6 +29,16 @@ export default function AcademyExperience({ scope, authenticated }: { scope: str
   const [resultFen, setResultFen] = useState<string | null>(null);
   const [storageFailed, setStorageFailed] = useState(false);
   const lesson = index === null ? undefined : ACADEMY_LESSONS[index];
+
+  useEffect(() => {
+    if (index === null || availability !== "ready") return;
+    function returnToPath(event: Event) {
+      event.preventDefault();
+      goTo(null);
+    }
+    document.addEventListener(academyBack, returnToPath);
+    return () => document.removeEventListener(academyBack, returnToPath);
+  }, [index, availability]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
