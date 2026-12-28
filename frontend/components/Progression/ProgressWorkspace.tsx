@@ -1,71 +1,163 @@
 "use client";
 
-import DailyCoachMission from "@/components/Coach/DailyCoachMission";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { MissionSession } from "@/components/Coach/DailyCoachMission";
 import type { CurrentUser } from "@/components/Layout/ProductWorkspace";
 import NoxNotebook from "@/components/Nox/NoxNotebook";
 import NoxAvatar from "@/components/Nox/NoxAvatar";
 import ActivityStreak from "@/components/Statistics/ActivityStreak";
 import PlayerStatistics from "@/components/Statistics/PlayerStatistics";
-import { useNoxMemory } from "@/hooks/useNoxMemory";
-import { useNoxProgression } from "@/hooks/useNoxProgression";
-import { getNoxRankVisual } from "@/lib/nox/rankAssets";
-import type { NoxRankId } from "@/lib/nox/progressionTypes";
-import Link from "next/link";
+import { PGN_EXAMPLES } from "@/data/pgn/examples";
+import { useProgressBoard } from "@/hooks/useProgressBoard";
+import { ACADEMY_LESSONS } from "@/lib/academy/curriculum";
+import { NOX_CONCEPT_IDS, type NoxConceptId } from "@/lib/nox/memoryTypes";
+import { sessionPlan, skillState } from "@/lib/nox/skillMap";
+import { buildNoxDailySession } from "@/lib/nox/dailySessionRules";
+import { readStoredNoxDailySession } from "@/lib/nox/dailySessionStorage";
+
+const labels: Record<NoxConceptId, string> = {
+  development: "Développement", king_safety: "Sécurité du roi", hanging_pieces: "Pièces en prise",
+  forks: "Fourchettes", calculation: "Calcul", material: "Échanges", positioning: "Placement", endgame: "Finales",
+};
+const tones = {
+  "À découvrir": "text-slate-300", "À travailler": "text-amber-300",
+  "En progrès": "text-sky-300", "Maîtrisée": "text-emerald-300",
+};
+const primary = "mt-3 inline-flex w-full min-h-12 items-center justify-center rounded-xl bg-indigo-600 px-4 font-bold text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-teal-300";
+const panel = "rounded-2xl border border-slate-800 bg-slate-900/70";
+const summary = "cursor-pointer p-4 text-sm font-bold text-indigo-100";
+const messages = {
+  loading: "Nox prépare ton parcours…",
+  changed: "Le compte a changé. Recharge la page pour ouvrir le bon carnet.",
+  offline: "Progression indisponible. Vérifie ta connexion.",
+  blocked: "Termine ta partie en ligne avant de reprendre l’entraînement.",
+  resetError: "Réinitialisation non confirmée. Recharge le carnet pour vérifier.",
+};
 
 export default function ProgressWorkspace({ currentUser, onOpenExercises }: { currentUser: CurrentUser | null; onOpenExercises: () => void }) {
-  const memory = useNoxMemory();
-  const progression = useNoxProgression();
-  const rank = progression.progression;
-  const asset = getNoxRankVisual(rank?.rank);
-  const mastery = Object.values(memory.memory?.profile.mastery ?? {});
-  const mastered = mastery.filter((item) => item?.status === "mastered").length;
-  const improving = mastery.filter((item) => item?.status === "improving").length;
+  const scope = currentUser ? currentUser.scope ?? "" : "guest";
+  const { state, load } = useProgressBoard(scope);
+  const focus = useSearchParams().get("focus");
+  const sessionRef = useRef<HTMLDetailsElement>(null);
+
+
+  function openSession() {
+    const section = sessionRef.current;
+    if (!section) return;
+    section.open = true;
+    section.querySelector("summary")?.focus({ preventScroll: true });
+    section.scrollIntoView({ block: "start" });
+  }
+  useEffect(() => {
+    if (state.status === "ready" && (focus === "daily-session" || focus === "daily-mission")) openSession();
+  }, [state.status, focus]);
+
+  if (state.status !== "ready") return (
+    <section id="progression-workspace" className={panel + " mx-auto max-w-lg p-5"}>
+      <p role="status">{messages[state.status]}</p>
+      {state.status !== "loading" && state.status !== "blocked" &&
+        <button className={primary} onClick={() => state.status === "changed" ? location.reload() : void load()}>
+          {state.status === "changed" ? "Recharger" : "Réessayer"}
+        </button>}
+    </section>
+  );
+
+  const { memory, rank, lessons, mission } = state.board;
+  const plan = sessionPlan(memory.profile, mission);
+  const session = buildNoxDailySession({ mission: plan.mission, scope, stored: readStoredNoxDailySession(scope) });
+  const available = mission.exerciseIds.length > 0 && mission.exerciseIds.every(id => PGN_EXAMPLES.some(item => item.id === id));
+  const next = ACADEMY_LESSONS.find(lesson => !lessons?.includes(lesson.id));
+  const daily = available && session.status !== "completed" &&
+    (plan.supported || session.status === "started" || !next);
+  const academy = !daily && !!next;
+  const established = Object.values(memory.profile.mastery).some(item => skillState(item) !== "À découvrir");
+  const goal = daily ? plan.goal : academy ? next.title : "Résous une position sans indice.";
+  const reason = daily ? plan.mission.reason : !academy ? "Choisis une position libre pour mettre tes acquis à l’essai."
+    : !lessons ? "Ouvre le parcours pour retrouver les leçons disponibles."
+    : lessons.length ? "Poursuis le parcours guidé là où tu t’es arrêté sur cet appareil."
+    : "Commence par déplacer un pion sur l’échiquier, à ton rythme.";
 
   return (
-    <div id="progression-workspace" className="mx-auto max-w-5xl scroll-mt-20 space-y-4 sm:space-y-6">
-      <header className="flex items-center gap-3 px-1">
-        <NoxAvatar rank={rank?.rank} rankLabel={rank?.rankLabel} size="compact" />
-        <div><p className="text-xs font-black uppercase tracking-[0.16em] text-violet-300">Progresser</p><h1 className="text-2xl font-black text-white">Ta prochaine étape avec Nox</h1><p className="mt-1 text-sm text-gray-400">Une mission utile maintenant, le reste quand tu en as envie.</p></div>
-      </header>
-
-      {!currentUser && <AcademyStart rank={rank?.rank} rankLabel={rank?.rankLabel} />}
-
-      <DailyCoachMission profile={null} onOpenExercises={onOpenExercises} />
-
-      {currentUser && <AcademyStart rank={rank?.rank} rankLabel={rank?.rankLabel} />}
-
-      {!currentUser && <section className="rounded-2xl border border-blue-900/70 bg-blue-950/20 p-4 text-sm leading-6 text-blue-100"><p className="font-black">Découvre librement la première mission</p><p className="mt-1 text-blue-100/75">Connecte-toi ensuite pour que Nox se souvienne de ce que vous apprenez ensemble et retrouve ta progression sur tous tes appareils.</p><Link href="/auth" className="mt-3 inline-flex min-h-11 items-center rounded-xl border border-blue-700 px-4 font-bold">Se connecter quand je veux</Link></section>}
-
-      <section className="rounded-2xl border border-indigo-900/65 bg-gradient-to-br from-indigo-950/40 via-gray-900 to-gray-950 p-4 sm:p-5" aria-labelledby="nox-progression-title">
-        <div className="flex items-center gap-4">
-          <NoxAvatar rank={rank?.rank} rankLabel={rank?.rankLabel} state={rank?.recentlyEvolved ? "success" : "idle"} size="regular" />
-          <div className="min-w-0 flex-1"><p className="text-[10px] font-black uppercase tracking-[0.16em] text-indigo-300">Progression de Nox</p><h2 id="nox-progression-title" className="mt-1 text-xl font-black text-white">Nox — {rank?.rankLabel ?? "Écuyer"} <span aria-hidden="true">{asset.emblem}</span></h2><p className="mt-1 text-sm text-gray-300">{asset.description}</p><p className="mt-2 text-xs text-indigo-200">{!rank ? "Nox rassemble ce que vous avez déjà appris ensemble." : rank.nextRankLabel ? `Prochaine évolution : ${rank.nextRankLabel}. ${rank.remaining[0] ? `Encore ${rank.remaining[0]}.` : asset.milestone}` : "Dernier rang narratif atteint : votre apprentissage, lui, continue."}</p></div>
+    <div id="progression-workspace" className="mx-auto max-w-4xl scroll-mt-20 space-y-4 pb-14">
+      <section className="rounded-3xl border border-indigo-800 bg-linear-to-br from-indigo-950 via-slate-900 to-slate-950 p-4 sm:p-6">
+        <div className="flex items-center gap-3">
+          <NoxAvatar rank={rank.rank} rankLabel={rank.rankLabel} size="compact" state="tip" />
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest text-teal-300">Progresser · {currentUser ? "Objectif" : "Découverte"}</p>
+            <p className="mt-1 text-sm font-semibold text-indigo-200">Nox · {rank.rankLabel}</p>
+          </div>
         </div>
-        <div className="mt-3 flex flex-wrap gap-2 text-xs"><span className="rounded-full bg-emerald-950/45 px-3 py-1.5 font-bold text-emerald-300">{mastered} concept{mastered > 1 ? "s" : ""} maîtrisé{mastered > 1 ? "s" : ""}</span><span className="rounded-full bg-amber-950/45 px-3 py-1.5 font-bold text-amber-300">{improving} thème{improving > 1 ? "s" : ""} en amélioration</span></div>
+        <h1 className="mt-3 text-xl font-black text-white sm:text-2xl">{goal}</h1>
+        <p className="mt-1 text-sm leading-5 text-slate-300">{reason}</p>
+        {academy ? <Link className={primary} href="/academy">Ouvrir l’Académie</Link>
+          : <button className={primary} onClick={daily ? openSession : onOpenExercises}>
+            {daily ? session.status === "started" ? "Reprendre ma session" : "Ouvrir la session du jour" : "Choisir un exercice"}
+          </button>}
+        <p className="mt-3 text-xs leading-5 text-slate-300">
+          Académie · {lessons ? next ? `${lessons.length}/${ACADEMY_LESSONS.length} leçons sur cet appareil` : "Parcours terminé" : "Suivi local indisponible"}.
+          {" "}Les leçons et les rejeux guidés ne valident pas la maîtrise autonome.
+        </p>
       </section>
 
-      <NoxNotebook memory={memory.memory} loading={memory.loading} onReset={memory.reset} progression={rank} showProgressionSummary={false} />
+      {available && <SessionPanel
+        ref={sessionRef}
+        label={`Session du jour · ${labels[mission.conceptId]} · ${session.status === "completed" ? "Terminée" : session.estimatedMinutes + " min"}`}
+      >
+        <MissionSession mission={plan.mission} scope={scope} onOpenExercises={onOpenExercises} />
+      </SessionPanel>}
 
-      <section className="rounded-2xl border border-emerald-900/60 bg-emerald-950/15 p-4 sm:p-5">
-        <p className="text-xs font-black uppercase tracking-[0.16em] text-emerald-300">S’entraîner librement</p><div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="text-lg font-black text-white">Explorer les exercices</h2><p className="mt-1 text-sm text-gray-400">Tactiques, finales et parties célèbres, avec Nox à tes côtés.</p></div><button type="button" onClick={onOpenExercises} className="min-h-11 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-black text-white hover:bg-emerald-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300">Choisir un exercice</button></div>
+      <section aria-labelledby="skills-title" className="space-y-2">
+        <h2 id="skills-title" className="text-lg font-bold">Carte des compétences</h2>
+        <p className="text-sm leading-5 text-slate-300">{!currentUser
+          ? "Mode invité · Connecte-toi pour conserver les observations de Nox."
+          : established ? "Ouvre un thème pour voir les observations du Carnet."
+          : "Il faut au moins trois observations par thème pour confirmer une tendance."}</p>
+        <div className="grid grid-cols-2 items-start gap-2 md:grid-cols-4">
+          {NOX_CONCEPT_IDS.map(id => {
+            const item = memory.profile.mastery[id];
+            const status = skillState(item);
+            const count = item?.observations ?? 0;
+            return <details key={id} className={panel}>
+              <summary className="cursor-pointer list-none p-3 focus-visible:outline-2 focus-visible:outline-teal-300">
+                <span className="block text-sm font-semibold">{labels[id]}</span>
+                <span className={tones[status] + " mt-1 block text-xs font-bold"}>{status}</span>
+                <span className="mt-1 flex justify-between text-xs text-slate-400">{count} observation{count > 1 ? "s" : ""}<span aria-hidden>⌄</span></span>
+              </summary>
+              <p className="border-t border-slate-800 p-3 text-xs leading-5 text-slate-200">
+                {item && <>Réussites · {item.successes}<br/>Échecs · {item.failures}<br/>Dernier signal · {new Date(item.lastObservedAt).toLocaleDateString("fr-FR")}<br/></>}
+                {count < 3 ? "Minimum de 3 observations." : status === "À découvrir" ? "Tendance encore incertaine." : "État confirmé par le Carnet."}
+              </p>
+            </details>;
+          })}
+        </div>
       </section>
-
-      <details className="group rounded-2xl border border-gray-800 bg-gray-900/60"><summary className="flex cursor-pointer list-none items-center justify-between px-4 py-4"><div><p className="text-xs font-black uppercase tracking-[0.14em] text-gray-500">Activité</p><h2 className="mt-1 font-black text-white">Régularité et statistiques</h2></div><span aria-hidden="true" className="text-gray-400 transition group-open:rotate-180">⌄</span></summary><div className="space-y-4 border-t border-gray-800 p-4"><ActivityStreak currentUser={currentUser} /><PlayerStatistics currentUser={currentUser} variant="analysis" /></div></details>
+      <NoxNotebook memory={memory} loading={false} onReset={() => load(true)} progression={rank} />
+      <nav className="flex flex-wrap gap-x-5 text-sm font-bold text-indigo-200" aria-label="Autres activités">
+        {!academy && <Link className="py-3" href="/academy">Ouvrir l’Académie</Link>}
+        {(daily || academy) && <button className="py-3" onClick={onOpenExercises}>Choisir un exercice</button>}
+        {!currentUser && <Link className="py-3" href="/auth">Se connecter</Link>}
+      </nav>
+      <details className={panel}>
+        <summary className={summary}>Régularité et statistiques</summary>
+        <ActivityStreak currentUser={currentUser} />
+        <PlayerStatistics currentUser={currentUser} variant="analysis" />
+      </details>
     </div>
   );
 }
 
-function AcademyStart({ rank, rankLabel }: { rank?: NoxRankId; rankLabel?: string }) {
-  return (
-      <section aria-labelledby="academy-start-title" className="flex flex-col gap-3 rounded-2xl border border-indigo-800 bg-gradient-to-br from-indigo-950/60 to-gray-900 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-        <div className="flex min-w-0 items-center gap-3">
-          <NoxAvatar rank={rank} rankLabel={rankLabel} size="regular" state="tip" />
-          <div className="min-w-0">
-            <h2 id="academy-start-title" className="text-lg font-extrabold text-white">Les premiers pas</h2>
-            <p className="mt-1 text-sm leading-6 text-gray-300">Découvre les pièces, les prises et ton premier mat avec Nox.</p>
-          </div>
-        </div>
-        <Link href="/academy" className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-indigo-600 px-4 text-sm font-bold text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300">Ouvrir l’Académie</Link>
-      </section>
-  );
+// A collapsed panel must not record a session view or change the resume cache.
+function SessionPanel({ ref, label, children }: {
+  ref: React.Ref<HTMLDetailsElement>;
+  label: string;
+  children: React.ReactNode;
+}) {
+  const [visited, setVisited] = useState(false);
+  return <details ref={ref} className={panel + " scroll-mt-20"}
+    onToggle={event => { if (event.currentTarget.open) setVisited(true); }}>
+    <summary className={summary}>{label}</summary>
+    {visited && children}
+  </details>;
 }

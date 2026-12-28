@@ -1,3 +1,4 @@
+import { changedPlayer, playerScope } from "@/lib/nox/playerScope";
 import { z } from "zod";
 import { getAuthenticatedPlayer } from "@/lib/multiplayer/playerSession";
 import { getActiveNoxMission, recordNoxMissionResult, startNoxMission } from "@/lib/nox/missionStore";
@@ -14,11 +15,14 @@ const actionSchema = z.discriminatedUnion("action", [
 ]);
 
 export async function GET(request: Request) {
+  const player = await getAuthenticatedPlayer();
+  if (changedPlayer(request, player?.id)) return new Response(null, { status: 412 });
   const requestedTimeZone = new URL(request.url).searchParams.get("timeZone") ?? undefined;
   const timeZone = isValidTimeZone(requestedTimeZone) ? requestedTimeZone : undefined;
-  const mission = await getActiveNoxMission(await getAuthenticatedPlayer(), { timeZone });
+  const mission = await getActiveNoxMission(player, { timeZone });
   return Response.json(mission, { headers: {
     "Cache-Control": "no-store",
+    "X-Nox-Scope": playerScope(player?.id) ?? "",
     "Set-Cookie": `knightly_mission_access=${encodeURIComponent(mission.id)}; Path=/exercises/training; HttpOnly; SameSite=Strict; Max-Age=3600${process.env.NODE_ENV === "production" ? "; Secure" : ""}`,
   } });
 }
@@ -36,6 +40,7 @@ export async function POST(request: Request) {
     if (process.env.NODE_ENV === "production") return new Response(null, { status: 404 });
   }
   const player = await getAuthenticatedPlayer();
+  if (changedPlayer(request, player?.id)) return new Response(null, { status: 412 });
   if (parsed.data.action === "dev_generate" || parsed.data.action === "dev_complete") {
     if (!player) return Response.json({ message: "Connexion requise." }, { status: 401 });
     if (parsed.data.action === "dev_generate") return Response.json(await getActiveNoxMission(player, { forcedConcept: parsed.data.conceptId }));

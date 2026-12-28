@@ -31,6 +31,7 @@ export type ProductMode =
   | "progression";
 
 export type CurrentUser = {
+  scope?: string | null;
   name: string;
   email: string;
 };
@@ -326,7 +327,7 @@ export default function ProductWorkspace({
         </div>
       ) : (
         <SectionErrorBoundary title="Progresser se repose un instant" message="L’échiquier reste disponible pendant que nous remettons les notes de Nox en ordre." action={<button type="button" onClick={() => selectMobileMode("multiplayer")} className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white">Revenir à Jouer</button>}>
-          <ProgressWorkspace currentUser={currentUser} onOpenExercises={openExercises} />
+          <ProgressWorkspace key={currentUser?.email ?? "guest"} currentUser={currentUser} onOpenExercises={openExercises} />
         </SectionErrorBoundary>
       )}
 

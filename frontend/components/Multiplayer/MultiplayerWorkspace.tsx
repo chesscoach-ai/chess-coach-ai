@@ -238,8 +238,8 @@ export function PlayLauncher({
 }) {
   const router = useRouter();
   const previewGame = useChessGame();
-  const { mission } = useNoxMission();
-  const dailySession = useMemo(() => mission ? buildNoxDailySession({ mission, stored: mission.preview ? null : readStoredNoxDailySession(), timeZone: resolvedTimeZone() }) : null, [mission]);
+  const { mission, scope } = useNoxMission();
+  const dailySession = useMemo(() => mission ? buildNoxDailySession({ mission, scope, stored: mission.preview || !scope ? null : readStoredNoxDailySession(scope), timeZone: resolvedTimeZone() }) : null, [mission, scope]);
 
   return (
     <section className="-mx-3 w-auto overflow-hidden border-y border-gray-800 bg-gray-900 shadow-2xl sm:mx-auto sm:w-full sm:max-w-7xl sm:rounded-3xl sm:border">

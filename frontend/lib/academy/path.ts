@@ -34,3 +34,10 @@ export function followingLesson(progress: AcademyProgress, index: number) {
     i > index && !progress.completedIds.includes(lesson.id));
   return next < 0 ? nextAcademyLessonIndex(progress) : next;
 }
+
+// Never replace an existing learner’s path with the introductory exercise.
+export function welcomeLesson(firstMove: boolean, progress: AcademyProgress) {
+  if (!firstMove || progress.completedIds.length) return null;
+  const index = ACADEMY_LESSONS.findIndex(lesson => lesson.id === "pawn-step");
+  return index < 0 ? null : index;
+}
