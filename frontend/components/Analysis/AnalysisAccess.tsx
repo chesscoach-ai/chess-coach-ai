@@ -6,7 +6,7 @@ export const ReviewIdentity = createContext<string | null>(null);
 
 // The same no-store check as the Academy covers the entire analysis surface,
 // including advice already rendered before a game started in another tab.
-export default function AnalysisAccess({ children }: { children: ReactNode }) {
+export default function AnalysisAccess({ children, training = false }: { children: ReactNode; training?: boolean }) {
   const [status, setStatus] = useState<"checking" | "ready" | "blocked" | "changed" | "offline">("checking");
   const [scope, setScope] = useState<string | null>(null);
   const [masked, setMasked] = useState(false);
@@ -64,10 +64,14 @@ export default function AnalysisAccess({ children }: { children: ReactNode }) {
       window.removeEventListener("focus", check);
     };
   }, []);
-  if (status === "ready") return <ReviewIdentity.Provider value={masked ? null : scope}><div hidden={masked}>{children}</div></ReviewIdentity.Provider>;
+  const paused = training && status === "offline" && scope !== null;
+  if (status === "ready" || paused) return <ReviewIdentity.Provider value={masked || paused ? null : scope}>
+    {paused && <p role="status">Entraînement en pause. Nouvelle vérification automatique…</p>}
+    <div hidden={masked || paused}>{children}</div>
+  </ReviewIdentity.Provider>;
   return <section role="status" className="rounded-xl border border-slate-700 bg-gray-900 p-4 text-slate-100">
     {status === "checking" && "Vérification de l’accès…"}
-    {status === "blocked" && "Analyse en pause pendant la partie en ligne."}
+    {status === "blocked" && (training ? "Entraînement interrompu pendant ta partie en ligne." : "Analyse en pause pendant la partie en ligne.")}
     {status === "offline" && "Vérification indisponible. Nouvelle tentative automatique."}
     {status === "changed" && <button className="min-h-12 underline" onClick={() => window.location.reload()}>Compte modifié · Recharger la page</button>}
   </section>;

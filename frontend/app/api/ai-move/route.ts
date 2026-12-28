@@ -33,18 +33,22 @@ const requestSchema = z.object({
   ),
 });
 
+function restricted() {
+  return Response.json(
+    {
+      error: "FAIR_PLAY_RESTRICTED",
+      message:
+        "L’adversaire IA est indisponible pendant ta partie en ligne.",
+    },
+    { status: 409 },
+  );
+}
+
 export async function POST(request: Request) {
   try {
     const player = await getAuthenticatedPlayer();
     if (player && await hasActiveCompetitiveGame(player.id)) {
-      return Response.json(
-        {
-          error: "FAIR_PLAY_RESTRICTED",
-          message:
-            "L’adversaire IA est indisponible pendant ta partie en ligne.",
-        },
-        { status: 409 },
-      );
+      return restricted();
     }
     const parsed = requestSchema.safeParse(await request.json());
     if (!parsed.success) {
@@ -99,6 +103,8 @@ export async function POST(request: Request) {
     });
     if (!legalMove) throw new Error("NO_AI_MOVE");
 
+    // A human match may have started while Stockfish was calculating.
+    if (player && await hasActiveCompetitiveGame(player.id)) return restricted();
     return Response.json({
       move: {
         from: legalMove.from,
