@@ -19,6 +19,7 @@ describe("Nox : première visite", () => {
   });
   it("offers real existing destinations without a sign-in redirect", () => {
     expect(NOX_START_OPTIONS.map(({ id, href }) => [id, href])).toEqual([
+      ["first", "/academy?start=first"],
       ["learn", "/academy"],
       ["play", "/?mode=multiplayer&kind=ai"],
     ]);

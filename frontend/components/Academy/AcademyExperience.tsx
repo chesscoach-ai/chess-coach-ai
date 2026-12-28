@@ -7,7 +7,7 @@ import { Chessboard } from "react-chessboard";
 import { academyBack } from "@/lib/mobile/back";
 import styles from "./Lesson.module.css";
 import AcademyPath from "./AcademyPath";
-import { followingLesson } from "@/lib/academy/path";
+import { followingLesson, welcomeLesson } from "@/lib/academy/path";
 import NoxAvatar from "@/components/Nox/NoxAvatar";
 import { ACADEMY_LESSONS } from "@/lib/academy/curriculum";
 import { academyLegalTargets, canSelectAcademyPiece, evaluateAcademyMove } from "@/lib/academy/rules";
@@ -18,7 +18,7 @@ const BUTTON = "inline-flex min-h-12 items-center justify-center rounded-xl px-4
 const primary = BUTTON + " bg-indigo-600 text-white hover:bg-indigo-500";
 const secondary = BUTTON + " border border-gray-700 bg-gray-900 text-gray-200 hover:border-indigo-500";
 
-export default function AcademyExperience({ scope, authenticated }: { scope: string | null; authenticated: boolean }) {
+export default function AcademyExperience({ scope, authenticated, firstMove }: { firstMove: boolean; scope: string | null; authenticated: boolean }) {
   const boardRef = useRef<HTMLDivElement>(null);
   const storageKey = scope ? `nox:academy:progress:v1:${scope}` : null;
   const [progress, setProgress] = useState<AcademyProgress | null>(null);
@@ -48,10 +48,11 @@ export default function AcademyExperience({ scope, authenticated }: { scope: str
       try {
         if (storageKey) loaded = parseAcademyProgress(window.localStorage.getItem(storageKey));
       } catch { setStorageFailed(true); }
+      setIndex(welcomeLesson(firstMove, loaded));
       setProgress(loaded);
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [storageKey]);
+  }, [storageKey, firstMove]);
 
   // Recheck visible lessons when a game starts or the session changes, even for an initially guest tab.
   // No live position, engine or advice is requested by this route.
@@ -92,6 +93,7 @@ export default function AcademyExperience({ scope, authenticated }: { scope: str
     };
   }, [scope, authenticated]);
 
+  const intro = firstMove && lesson?.id === "pawn-step";
   const finishedStep = feedback === "correct";
   const canPlay = Boolean(progress && lesson && availability === "ready" && !finishedStep);
   const squareStyles = useMemo(() => {
@@ -105,8 +107,12 @@ export default function AcademyExperience({ scope, authenticated }: { scope: str
         background: "radial-gradient(circle, rgba(79,70,229,0.75) 0 18%, transparent 20%)",
       };
     }
+    if (intro && !finishedStep) {
+      const target = selected === lesson.from ? lesson.to : lesson.from;
+      styles[target] = { ...styles[target], boxShadow: "inset 0 0 0 4px #312e81, inset 0 0 0 7px #fde047" };
+    }
     return styles;
-  }, [lesson, selected, finishedStep]);
+  }, [lesson, selected, finishedStep, intro]);
 
   function attempt(from: string, to: string): boolean {
     if (!canPlay || !lesson || !progress) return false;
@@ -199,7 +205,16 @@ export default function AcademyExperience({ scope, authenticated }: { scope: str
   </main>;
 
   const next = followingLesson(progress, index);
-  const message = feedback === "select" ? `Commence par la pièce blanche en ${lesson.from}.` : feedback === "correct" ? lesson.success : feedback === "illegal" ? "Ce déplacement est impossible. Essaie une des cases marquées." : feedback === "other_legal" ? "Ce coup est légal ! Pour cette leçon, essaie la destination demandée." : "Essaie le déplacement demandé. Je peux te donner un indice.";
+  const task = !intro ? lesson.task
+    : finishedStep ? "Bravo ! Un pas de e2 à e3."
+    : selected === lesson.from ? "Touche la case encadrée (e3)."
+    : "Touche le pion blanc encadré (e2).";
+  const standardMessage = feedback === "select" ? `Commence par la pièce blanche en ${lesson.from}.` : feedback === "correct" ? lesson.success : feedback === "illegal" ? "Ce déplacement est impossible. Essaie une des cases marquées." : feedback === "other_legal" ? "Ce coup est légal ! Pour cette leçon, essaie la destination demandée." : "Essaie le déplacement demandé. Je peux te donner un indice.";
+  const message = !intro || finishedStep ? standardMessage
+    : feedback === "other_legal" ? "Ce coup est légal. Pour cet exercice, avance le pion d’une seule case, de e2 à e3."
+    : feedback === "illegal" ? "Ce déplacement est impossible. Essaie de faire avancer le pion tout droit, de e2 à e3."
+    : selected === lesson.from ? "Le point le plus proche du pion est la case e3."
+    : "Le pion est la petite pièce blanche avec une tête ronde.";
   const state = finishedStep ? "success" : feedback === "illegal" || feedback === "other_legal" ? "tip" : "idle";
 
   return <main className={styles.lesson + " mx-auto max-w-[1080px] px-3 py-4 text-white sm:px-6 sm:py-7"}>
@@ -217,7 +232,7 @@ export default function AcademyExperience({ scope, authenticated }: { scope: str
       <section key={lesson.id} className="min-w-0 space-y-2">
         <h1 tabIndex={-1} className="text-xl font-black sm:text-2xl">{lesson.title}</h1>
         <p className="text-sm leading-6 text-gray-300">{lesson.rule}</p>
-        <p className="text-base font-semibold leading-6 text-white">{lesson.task}</p>
+        <p className="text-base font-semibold leading-6 text-white" aria-live="polite">{task}</p>
         <div ref={boardRef} className={styles.board + " mx-auto aspect-square w-full max-w-[min(60dvh,640px)] overflow-hidden rounded-2xl border border-gray-700 shadow-xl"} aria-label="Échiquier d’apprentissage">
           <Chessboard
             options={{
@@ -238,7 +253,7 @@ export default function AcademyExperience({ scope, authenticated }: { scope: str
             }}
           />
         </div>
-        <p className="text-center text-sm text-slate-300">{finishedStep ? `Coup réussi · ${lesson.from} → ${lesson.to}` : "Touche une pièce puis une case, ou fais-la glisser."}</p>
+        <p className="text-center text-sm text-slate-300">{finishedStep ? `Coup réussi · ${lesson.from} → ${lesson.to}` : intro ? "Tu peux aussi faire glisser le pion d’une case vers le haut." : "Touche une pièce puis une case, ou fais-la glisser."}</p>
       </section>
 
       <aside className="min-w-0 space-y-3">

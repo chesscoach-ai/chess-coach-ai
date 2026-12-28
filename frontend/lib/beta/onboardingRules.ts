@@ -2,15 +2,21 @@ export const NOX_ONBOARDING_STORAGE_KEY = "knightly:beta:onboarding:v1";
 
 export const NOX_START_OPTIONS = [
   {
+    id: "first",
+    title: "Je n’ai jamais joué",
+    description: "Joue ton premier coup avec moi.",
+    href: "/academy?start=first",
+  },
+  {
     id: "learn",
-    title: "Découvrir avec Nox",
-    description: "Apprends à déplacer les pièces, puis réussis ton premier mat.",
+    title: "Je connais quelques pièces",
+    description: "Choisis une leçon dans l’Académie.",
     href: "/academy",
   },
   {
     id: "play",
-    title: "Jouer une partie",
-    description: "Choisis le niveau de ton adversaire virtuel.",
+    title: "Je sais déjà jouer",
+    description: "Joue contre l’ordinateur à ton niveau.",
     href: "/?mode=multiplayer&kind=ai",
   },
 ] as const;
