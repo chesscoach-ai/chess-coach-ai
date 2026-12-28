@@ -101,7 +101,7 @@ function formatEvaluation(
     | null,
 ): string {
   if (!analysis) {
-    return "0.0";
+    return "—";
   }
 
   if (

@@ -10,7 +10,7 @@ describe("Knightly pricing source of truth", () => {
   });
 
   it("requires explicit flags and aligned amounts", () => {
-    const base = { KNIGHTLY_PLUS_ENABLED: "true", KNIGHTLY_CHECKOUT_ENABLED: "true", COMMERCIAL_LAUNCH_ENABLED: "true", ANALYSIS_PRICE_MONTHLY_CENTS: "299", ANALYSIS_PRICE_ANNUAL_CENTS: "2499" };
+    const base: NodeJS.ProcessEnv = { NODE_ENV: "test", KNIGHTLY_PLUS_ENABLED: "true", KNIGHTLY_CHECKOUT_ENABLED: "true", COMMERCIAL_LAUNCH_ENABLED: "true", ANALYSIS_PRICE_MONTHLY_CENTS: "299", ANALYSIS_PRICE_ANNUAL_CENTS: "2499" };
     expect(getKnightlyPricing(base).availability).toBe("preview");
     const aligned = { ...base, ANALYSIS_PRICE_MONTHLY_CENTS: "200", ANALYSIS_PRICE_ANNUAL_CENTS: "1999" };
     expect(getKnightlyPricing(aligned).availability).toBe("preview");

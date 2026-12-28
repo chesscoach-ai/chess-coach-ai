@@ -47,7 +47,7 @@ export default function MultiplayerWorkspace({
     gameId: string,
   ) => Promise<void>;
   onAnalyze: () => void;
-  onAnalyzePgn: (pgn: string) => void;
+  onAnalyzePgn: (pgn: string, side?: "white" | "black") => void;
   onHistory: () => void;
   onOpenProgress: () => void;
 }) {
@@ -140,7 +140,7 @@ export default function MultiplayerWorkspace({
   );
 }
 
-function AiMatch({ onAnalyze }: { onAnalyze: (pgn: string) => void }) {
+function AiMatch({ onAnalyze }: { onAnalyze: (pgn: string, side?: "white" | "black") => void }) {
   const game = useChessGame();
   const opponent = useAiOpponent(game, true);
   const position = useMemo(() => new Chess(game.fen), [game.fen]);
@@ -216,7 +216,7 @@ function AiMatch({ onAnalyze }: { onAnalyze: (pgn: string) => void }) {
               révèle ni évaluation, ni flèche, ni suggestion pendant ce duel.
             </p>
           </section>
-          {result && <FinishedLocalGame onAnalyze={() => onAnalyze(game.pgn)} onRematch={game.reset} />}
+          {result && <FinishedLocalGame onAnalyze={() => onAnalyze(game.pgn, opponent.playerColor)} onRematch={game.reset} />}
         </aside>
       </section>
     </div>

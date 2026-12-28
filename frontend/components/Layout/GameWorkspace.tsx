@@ -16,6 +16,8 @@ import BoardEvaluationBar from "@/components/Board/BoardEvaluationBar";
 import type {
   PlayedMoveData,
 } from "@/components/ChessBoard";
+import PostGameMentor from "@/components/Coach/PostGameMentor";
+import { postGameReview } from "@/lib/review/postGame";
 import GameSummary from "@/components/Coach/GameSummary";
 import LivePositionOverview, {
   LivePrecisionCard,
@@ -47,17 +49,22 @@ import {
 import type { PlayerColor } from "@/lib/multiplayer/types";
 
 export default function GameWorkspace({
+  authenticated,
   initialPgn,
   reviewGameId,
   reviewedPlayerColor,
   onReviewSaved,
 }: {
+  authenticated: boolean;
   initialPgn?: string;
   reviewGameId?: string;
   reviewedPlayerColor?: PlayerColor;
   onReviewSaved?: () => void;
 }) {
   const game = useChessGame();
+  const [original, setOriginal] = useState(Boolean(initialPgn));
+  const [visual, setVisual] = useState<string | null>(null);
+  const playerSide = original ? reviewedPlayerColor : undefined;
   const aiOpponent = useAiOpponent(game);
   const [recordImportedGame, setRecordImportedGame] = useState(false);
   const importedPgnRef =
@@ -69,14 +76,24 @@ export default function GameWorkspace({
     usePositionAnalysis(game.fen);
   const clearSuggestedMove = positionAnalysis.clearSuggestedMove;
   const [noxHighlightedSquares, setNoxHighlightedSquares] = useState<string[]>([]);
-  const clearNoxVisual = useCallback(() => {
+  const clearPositionVisual = useCallback(() => {
     clearSuggestedMove();
     setNoxHighlightedSquares([]);
   }, [clearSuggestedMove]);
+  const clearNoxVisual = useCallback(() => {
+    setVisual(null);
+    clearPositionVisual();
+  }, [clearPositionVisual]);
 
   const reviews =
     useMoveReviews(game);
   const isGameOver = useMemo(() => new Chess(game.fen).isGameOver(), [game.fen]);
+  const guided = game.moveData.length > 0 && (original || game.finishedImport);
+  const guide = useMemo(() => guided
+    ? postGameReview(game.moveData, reviews.moveReviews, playerSide)
+    : null, [guided, game.moveData, reviews.moveReviews, playerSide]);
+  const guideArrow = guide?.state === "moment" && guide.fen === game.fen && visual === game.fen
+    ? guide.arrow : null;
   const noxMemory = useNoxMemory();
   const noxProgression = useNoxProgression();
   const noxMission = useNoxMission();
@@ -88,6 +105,7 @@ export default function GameWorkspace({
     void refreshNoxProgression();
   }, [refreshNoxMemory, refreshNoxProgression]);
   const learningProfile = useLearningProfile({
+    authenticated,
     moves: game.moves,
     moveReviews: reviews.moveReviews,
     readyToRecord: recordImportedGame || isGameOver,
@@ -97,19 +115,13 @@ export default function GameWorkspace({
     const maximumIndex =
       reviews.selectedMoveIndex ??
       Number.POSITIVE_INFINITY;
-    const playerParity =
-      aiOpponent.enabled
-        ? aiOpponent.playerColor ===
-          "white"
-          ? 0
-          : 1
-        : reviewedPlayerColor === "black"
-          ? 1
-          : 0;
+    const side = aiOpponent.enabled ? aiOpponent.playerColor : playerSide ?? "white";
+    const isPlayer = (index: string) =>
+      game.moveData[Number(index)]?.fenBefore.split(" ")[1] === (side === "black" ? "b" : "w");
     const visibleReviews = Object.entries(reviews.moveReviews)
       .filter(([index]) => Number(index) <= maximumIndex);
     const playerReviews = visibleReviews
-      .filter(([index]) => Number(index) % 2 === playerParity)
+      .filter(([index]) => isPlayer(index))
       .sort(
         ([first], [second]) =>
           Number(first) -
@@ -117,7 +129,7 @@ export default function GameWorkspace({
       )
       .map(([, review]) => review);
     const opponentReviews = visibleReviews
-      .filter(([index]) => Number(index) % 2 !== playerParity)
+      .filter(([index]) => !isPlayer(index))
       .sort(([first], [second]) => Number(first) - Number(second))
       .map(([, review]) => review);
     const latest =
@@ -152,7 +164,8 @@ export default function GameWorkspace({
   }, [
     aiOpponent.enabled,
     aiOpponent.playerColor,
-    reviewedPlayerColor,
+    playerSide,
+    game.moveData,
     reviews.moveReviews,
     reviews.selectedMoveIndex,
   ]);
@@ -178,6 +191,7 @@ export default function GameWorkspace({
 
     importedPgnRef.current =
       initialPgn;
+    requestAnimationFrame(() => document.getElementById("game-board")?.scrollIntoView());
     reviews.clearMoveReviews();
     positionAnalysis.clearPositionAnalysis();
     setRecordImportedGame(
@@ -192,7 +206,7 @@ export default function GameWorkspace({
 
   useEffect(() => {
     if (
-      !reviewGameId ||
+      !original || !reviewGameId ||
       game.moves.length === 0 ||
       Object.keys(
         reviews.moveReviews,
@@ -251,6 +265,7 @@ export default function GameWorkspace({
   }, [
     game.moves.length,
     onReviewSaved,
+    original,
     reviewGameId,
     reviews.moveReviews,
   ]);
@@ -258,6 +273,9 @@ export default function GameWorkspace({
   function handleMovePlayed(
     moveData: PlayedMoveData,
   ): void {
+    setOriginal(false);
+    clearNoxVisual();
+    setRecordImportedGame(false);
     reviews.handleMovePlayed(
       game.currentMoveIndex,
       moveData,
@@ -265,6 +283,8 @@ export default function GameWorkspace({
   }
 
   function handleReset(): void {
+    setOriginal(false);
+    clearNoxVisual();
     setRecordImportedGame(false);
     reviews.clearMoveReviews();
     positionAnalysis.clearPositionAnalysis();
@@ -272,6 +292,7 @@ export default function GameWorkspace({
   }
 
   function handleGoToStart(): void {
+    setVisual(null);
     reviews.setSelectedMoveIndex(null);
     game.goToStart();
   }
@@ -283,6 +304,7 @@ export default function GameWorkspace({
         game.currentMoveIndex - 1,
       );
 
+    setVisual(null);
     reviews.setSelectedMoveIndex(
       targetPositionIndex > 0
         ? targetPositionIndex - 1
@@ -299,6 +321,7 @@ export default function GameWorkspace({
         game.currentMoveIndex + 1,
       );
 
+    setVisual(null);
     reviews.setSelectedMoveIndex(
       targetPositionIndex > 0
         ? targetPositionIndex - 1
@@ -312,6 +335,7 @@ export default function GameWorkspace({
     const lastPositionIndex =
       game.moves.length;
 
+    setVisual(null);
     reviews.setSelectedMoveIndex(
       lastPositionIndex > 0
         ? lastPositionIndex - 1
@@ -326,6 +350,7 @@ export default function GameWorkspace({
   ): void {
     game.goToMove(positionIndex);
 
+    setVisual(null);
     reviews.setSelectedMoveIndex(
       positionIndex > 0
         ? positionIndex - 1
@@ -336,13 +361,47 @@ export default function GameWorkspace({
   function handlePGNImport(
     pgn: string,
   ): void {
+    if (!game.loadPGN(pgn)) return;
+    setOriginal(false);
+    clearNoxVisual();
     reviews.clearMoveReviews();
     positionAnalysis.clearPositionAnalysis();
-    setRecordImportedGame(game.loadPGN(pgn));
+    setRecordImportedGame(true);
   }
+
+  const overview = (
+          <SectionErrorBoundary title="Nox cherche ses mots" message="Tu peux continuer à jouer : l’échiquier et la partie restent disponibles.">
+          <LivePositionOverview
+            review={
+              reviews.selectedMoveReview
+            }
+            isReviewLoading={
+              reviews.isSelectedMoveReviewing ||
+              positionAnalysis.isCurrentPositionAnalyzing
+            }
+            positionKey={game.fen}
+            positionAnalysis={
+              positionAnalysis.currentPositionAnalysis
+            }
+            onShowMove={move => { setVisual(null); positionAnalysis.selectSuggestedUci(move); }}
+            onHighlightSquares={setNoxHighlightedSquares}
+            onClearVisual={clearPositionVisual}
+            coachPersonaId={aiOpponent.personaId}
+            learningProfile={learningProfile}
+            noxMemory={noxMemory.memory}
+            noxMemoryLoading={noxMemory.loading}
+            noxProgression={noxProgression.progression}
+            noxMission={noxMission.mission}
+            onResetNoxMemory={noxMemory.reset}
+          />
+          </SectionErrorBoundary>
+  );
 
   return (
     <div className="space-y-4 sm:space-y-6">
+      {guide && <a href="#post-game" className="inline-flex min-h-11 items-center text-sm font-bold text-indigo-200">
+        Revue avec Nox · {Object.keys(reviews.moveReviews).length}/{game.moves.length} ↓
+      </a>}
       <AiOpponentPanel
         opponent={aiOpponent}
         context="analysis"
@@ -365,17 +424,24 @@ export default function GameWorkspace({
 
             <div className="min-w-0 flex-1">
               <ChessBoard
-                game={game}
+                game={{ ...game, undo: () => {
+                  if (!game.currentMoveIndex) return;
+                  setOriginal(false);
+                  setRecordImportedGame(false);
+                  clearNoxVisual();
+                  reviews.handleMovePlayed(game.currentMoveIndex - 1);
+                  game.undo();
+                } }}
                 playerColor={
                   aiOpponent.enabled ? aiOpponent.playerColor : null
                 }
                 interactionDisabled={aiOpponent.isThinking}
                 suggestedMove={
-                  positionAnalysis.suggestedMove
+                  guideArrow ?? positionAnalysis.suggestedMove
                 }
                 highlightedSquares={noxHighlightedSquares}
                 reviewIndicators={
-                  reviews.selectedMoveReview
+                  !guideArrow && reviews.selectedMoveReview
                     ? {
                         playedMove:
                           reviews.selectedMoveReview
@@ -395,6 +461,7 @@ export default function GameWorkspace({
           </div>
 
           <LivePrecisionCard
+            neutral={!playerSide && !aiOpponent.enabled}
             accuracy={livePrecision.accuracy}
             reviewedMoveCount={livePrecision.reviewedMoveCount}
             opponentAccuracy={livePrecision.opponentAccuracy}
@@ -423,37 +490,33 @@ export default function GameWorkspace({
         </div>
 
         <aside className="min-w-0 space-y-4 xl:sticky xl:top-24">
-          <SectionErrorBoundary title="Nox cherche ses mots" message="Tu peux continuer à jouer : l’échiquier et la partie restent disponibles.">
-          <LivePositionOverview
-            review={
-              reviews.selectedMoveReview
-            }
-            isReviewLoading={
-              reviews.isSelectedMoveReviewing ||
-              positionAnalysis.isCurrentPositionAnalyzing
-            }
-            positionKey={game.fen}
-            positionAnalysis={
-              positionAnalysis.currentPositionAnalysis
-            }
-            onShowMove={
-              positionAnalysis.selectSuggestedUci
-            }
-            onHighlightSquares={setNoxHighlightedSquares}
-            onClearVisual={clearNoxVisual}
-            coachPersonaId={aiOpponent.personaId}
-            learningProfile={learningProfile}
-            noxMemory={noxMemory.memory}
-            noxMemoryLoading={noxMemory.loading}
-            noxProgression={noxProgression.progression}
-            noxMission={noxMission.mission}
-            onResetNoxMemory={noxMemory.reset}
-          />
-          </SectionErrorBoundary>
+          {guide && <PostGameMentor
+            result={guide}
+            count={Object.keys(reviews.moveReviews).length}
+            total={game.moveData.length}
+            busy={reviews.isAnalyzingGame}
+            error={Object.values(reviews.moveReviewErrors)[0]}
+            retry={() => void reviews.analyzeMissingMoves()}
+            mission={noxMission.error ? null : noxMission.mission}
+            memory={noxMemory.memory}
+            show={() => {
+              if (guide.state !== "moment") return;
+              clearNoxVisual();
+              handleGoToMove(guide.index);
+              setVisual(guide.fen);
+              document.getElementById("game-board")?.scrollIntoView();
+            }}
+          />}
+          {!guide && overview}
         </aside>
       </section>
 
-      {reviewGameId && (
+      {guide && <details className="rounded-xl border border-slate-800 bg-gray-950 p-3">
+        <summary className="cursor-pointer py-2 font-bold text-indigo-200">Approfondir avec Nox · position et carnet</summary>
+        {overview}
+      </details>}
+
+      {reviewGameId && original && (
         <section className="rounded-xl border border-emerald-800/70 bg-emerald-950/25 px-4 py-3">
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-300">
             Bilan de partie en ligne
@@ -471,7 +534,13 @@ export default function GameWorkspace({
           id="coach-analysis"
           className="scroll-mt-24"
         >
-          <AnalysisPanel
+          {isGameOver ? <p className="rounded-xl bg-gray-900 p-4 text-slate-200">Position finale. Reviens avant le dernier coup pour comparer les variantes.</p> : <AnalysisPanel
+            key={game.fen}
+            onShowMove={move => {
+              setVisual(null);
+              positionAnalysis.selectSuggestedMove(move);
+              document.getElementById("game-board")?.scrollIntoView();
+            }}
             fen={game.fen}
             autoAnalyse
             showTermExplanations={
@@ -486,7 +555,7 @@ export default function GameWorkspace({
             onLoadingChange={
               positionAnalysis.setIsCurrentPositionAnalyzing
             }
-          />
+          />}
         </div>
 
         <div className="space-y-6">

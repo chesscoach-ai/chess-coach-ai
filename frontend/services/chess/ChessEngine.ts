@@ -13,7 +13,9 @@ export class ChessEngine {
 
   loadPGN(pgn: string): boolean {
     try {
-      this.game.loadPgn(pgn);
+      const imported = new Chess();
+      imported.loadPgn(pgn);
+      this.game = imported;
       return true;
     } catch {
       return false;
@@ -49,6 +51,10 @@ export class ChessEngine {
 
   getFEN(): string {
     return this.game.fen();
+  }
+
+  getResult(): string {
+    return this.game.getHeaders().Result ?? "*";
   }
 
   getPGN(): string {

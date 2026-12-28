@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 
+import { matchesReview, reviewLimit } from "@/lib/review/postGame";
 import type {
   PlayedMoveData,
 } from "@/components/ChessBoard";
@@ -111,6 +112,13 @@ export function useMoveReviews(
     return () => window.clearTimeout(syncId);
   }, [game.moveData]);
 
+  useEffect(() => () => {
+    reviewRequestIdRef.current++;
+    gameAnalysisIdRef.current++;
+    reviewAbortRef.current?.abort();
+    gameAnalysisAbortRef.current?.abort();
+  }, []);
+
   const selectedPlayedMove =
     selectedMoveIndex !== null
       ? playedMoves[
@@ -186,6 +194,8 @@ export function useMoveReviews(
             return;
           }
 
+          const move = game.moveData[moveIndex];
+          if (!move || !matchesReview(move, review)) throw new Error("Résultat incohérent pour ce coup.");
           setMoveReviews(
             (current) => ({
               ...current,
@@ -228,14 +238,14 @@ export function useMoveReviews(
           }
         }
       },
-      [],
+      [game.moveData],
     );
 
   const analyzeMissingMoves =
     useCallback(async (): Promise<void> => {
       if (
         isAnalyzingGame ||
-        game.moveData.length === 0
+        game.moveData.length === 0 || game.moveData.length > reviewLimit
       ) {
         return;
       }
@@ -320,6 +330,7 @@ export function useMoveReviews(
               return;
             }
 
+            if (!matchesReview(move, review)) throw new Error("Résultat incohérent pour ce coup.");
             setMoveReviews(
               (current) => ({
                 ...current,
@@ -363,6 +374,8 @@ export function useMoveReviews(
                 [moveIndex]: message,
               }),
             );
+            // Avoid retry storms on denied access, timeouts and unavailable engines.
+            return;
           } finally {
             if (
               analysisId ===
@@ -401,8 +414,8 @@ export function useMoveReviews(
    */
   useEffect(() => {
     if (
-      game.moveData.length === 0 ||
-      isAnalyzingGame
+      game.moveData.length === 0 || game.moveData.length > reviewLimit ||
+      Object.keys(moveReviewErrors).length > 0 || isAnalyzingGame
     ) {
       return;
     }
@@ -427,6 +440,7 @@ export function useMoveReviews(
     };
   }, [
     analyzeMissingMoves,
+    moveReviewErrors,
     game.moveData,
     isAnalyzingGame,
     moveReviews,
@@ -436,8 +450,14 @@ export function useMoveReviews(
     useCallback(
       (
         moveIndex: number,
-        moveData: PlayedMoveData,
+        moveData?: PlayedMoveData,
       ): void => {
+        gameAnalysisIdRef.current++;
+        reviewRequestIdRef.current++;
+        gameAnalysisAbortRef.current?.abort();
+        reviewAbortRef.current?.abort();
+        setIsAnalyzingGame(false);
+        setReviewingMoveIndex(null);
         setPlayedMoves((current) =>
           removeEntriesFromIndex(
             current,
@@ -461,9 +481,7 @@ export function useMoveReviews(
             ),
         );
 
-        setSelectedMoveIndex(
-          moveIndex,
-        );
+        setSelectedMoveIndex(moveData ? moveIndex : moveIndex > 0 ? moveIndex - 1 : null);
       },
       [],
     );

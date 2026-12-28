@@ -42,3 +42,16 @@ describe("fair-play de la passerelle d’analyse", () => {
     expect(fetchBackend).not.toHaveBeenCalled();
   });
 });
+
+it("retient un calcul si une partie a commencé entre-temps", async () => {
+  getAuthenticatedPlayer.mockResolvedValue({ id: "local" });
+  getAnalysisEntitlement.mockResolvedValue({ hasAccess: true });
+  hasActiveCompetitiveGame.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+  fetchBackend.mockResolvedValueOnce(Response.json({ best_move: "e2e4" }));
+  const { POST } = await import("./route");
+  const response = await POST(new Request("http://localhost/api/analysis-engine/analysis", {
+    method: "POST", body: "{}",
+  }), { params: Promise.resolve({ path: ["analysis"] }) });
+  expect(response.status).toBe(409);
+  expect(await response.json()).not.toHaveProperty("best_move");
+});

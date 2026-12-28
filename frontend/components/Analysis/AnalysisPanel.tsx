@@ -29,6 +29,7 @@ import type { LearningProfile } from "@/lib/learning/types";
 type AnalysisPanelProps = {
   fen: string;
   autoAnalyse?: boolean;
+  onShowMove?: (move: PositionAnalysisResponse["best_move_details"]) => void;
   onAnalysisComplete?: (
     analysis: PositionAnalysisResponse,
   ) => void;
@@ -177,6 +178,7 @@ const CHESS_GLOSSARY: ChessTerm[] = [
 export default function AnalysisPanel({
   fen,
   autoAnalyse = true,
+  onShowMove,
   onAnalysisComplete,
   onLoadingChange,
   coachPersonaId = "balanced",
@@ -193,6 +195,7 @@ export default function AnalysisPanel({
   const [errorMessage, setErrorMessage] =
     useState<string | null>(null);
 
+  const multiple = Boolean(onShowMove);
   const requestIdRef = useRef(0);
   const abortControllerRef = useRef<AbortController | null>(null);
 
@@ -225,10 +228,8 @@ export default function AnalysisPanel({
       const result = await ApiService.analysePosition(
         {
           fen,
-          // Le panneau affiche une recommandation : les variantes cachées
-          // retarderaient inutilement la réponse utile.
           depth: 12,
-          multipv: 1,
+          multipv: multiple ? 3 : 1,
         },
         {
           signal: controller.signal,
@@ -277,7 +278,7 @@ export default function AnalysisPanel({
         onLoadingChange?.(false);
       }
     }
-  }, [fen, onAnalysisComplete, onLoadingChange]);
+  }, [fen, onAnalysisComplete, onLoadingChange, multiple]);
 
   useEffect(() => {
     if (!autoAnalyse || !fen.trim()) {
@@ -333,6 +334,12 @@ export default function AnalysisPanel({
 
       {analysis && (
         <div className="mt-3 space-y-3">
+          {onShowMove && <div aria-label="Coups proposés" className="flex flex-wrap gap-2">
+            {analysis.top_moves.slice(0, 3).map(move => (
+              <button type="button" key={move.move} className="min-h-11 rounded-xl bg-indigo-950 px-3 text-sm font-bold text-indigo-100 focus-visible:outline-2"
+                onClick={() => onShowMove(move)}>{move.rank}. {move.move_san} · {formatEvaluation(move)}</button>
+            ))}
+          </div>}
           <CoachPositionSummary
             analysis={analysis}
             coachPersonaId={coachPersonaId}

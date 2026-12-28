@@ -35,6 +35,7 @@ export function useChessGame() {
 
   const [fen, setFen] = useState(initialFen);
 
+  const [finishedImport, setFinishedImport] = useState(false);
   const [moveData, setMoveData] =
     useState<ChessMoveData[]>([]);
 
@@ -105,6 +106,7 @@ export function useChessGame() {
 
     updatedTimeline.push(fenAfter);
 
+    setFinishedImport(false);
     setMoveData(updatedMoveData);
     setTimeline(updatedTimeline);
     setCurrentMoveIndex(
@@ -191,6 +193,7 @@ export function useChessGame() {
       return;
     }
 
+    setFinishedImport(false);
     setMoveData(updatedMoveData);
     setTimeline(updatedTimeline);
     setCurrentMoveIndex(
@@ -206,6 +209,7 @@ export function useChessGame() {
       engine.getFEN();
 
     setFen(resetFen);
+    setFinishedImport(false);
     setMoveData([]);
     setTimeline([resetFen]);
     setCurrentMoveIndex(0);
@@ -226,17 +230,12 @@ export function useChessGame() {
 
     const importedMoveData: ChessMoveData[] =
       importedHistory.map(
-        (move, index) => ({
+        (move) => ({
           san: move.san,
           from: move.from,
           to: move.to,
 
-          fenBefore:
-            index === 0
-              ? initialFen
-              : importedHistory[
-                  index - 1
-                ].after,
+          fenBefore: move.before,
 
           fenAfter: move.after,
 
@@ -247,12 +246,13 @@ export function useChessGame() {
       );
 
     const importedTimeline = [
-      initialFen,
+      importedHistory[0]?.before ?? engine.getFEN(),
       ...importedHistory.map(
         (move) => move.after,
       ),
     ];
 
+    setFinishedImport(engine.isGameOver() || /^(1-0|0-1|1\/2-1\/2)$/.test(engine.getResult()));
     setMoveData(importedMoveData);
     setTimeline(importedTimeline);
     setCurrentMoveIndex(
@@ -266,6 +266,7 @@ export function useChessGame() {
   return {
     fen,
     pgn: engine.getPGN(),
+    finishedImport,
     history,
     moves,
 

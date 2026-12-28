@@ -90,6 +90,11 @@ export default function OnlineMatch({
 
   useEffect(() => {
     if (game.status === "active" && betaStartedGameId.current !== game.id) {
+      if (typeof BroadcastChannel !== "undefined") {
+        const channel = new BroadcastChannel("nox:competitive");
+        channel.postMessage("pause");
+        channel.close();
+      }
       betaStartedGameId.current = game.id;
       trackBetaEvent("game_started");
     }
