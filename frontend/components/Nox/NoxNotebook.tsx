@@ -98,7 +98,17 @@ export default function NoxNotebook({
                 </button>
                 <button
                   type="button"
-                  onClick={() => void onReset().then(() => setConfirmReset(false))}
+                  onClick={async () => {
+                    if (await onReset()) {
+                      window.dispatchEvent(new Event("nox:reset"));
+                      if (typeof BroadcastChannel !== "undefined") {
+                        const channel = new BroadcastChannel("nox:moments");
+                        channel.postMessage("reset");
+                        channel.close();
+                      }
+                    }
+                    setConfirmReset(false);
+                  }}
                   className="rounded-lg border border-red-800 px-3 py-2 text-xs font-bold text-red-300"
                 >
                   Confirmer la suppression

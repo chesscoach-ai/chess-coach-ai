@@ -137,6 +137,7 @@ export type MoveReviewRequest = {
 };
 
 export type MoveReviewResponse = {
+  momentReceipt?: string;
   played_move: string;
   played_move_san: string;
   played_move_piece: string;

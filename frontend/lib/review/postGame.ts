@@ -5,7 +5,7 @@ import { buildCriticalPositions, type AnalysisMoveLike } from "./buildCriticalPo
 
 export const reviewLimit = 600; // Same half-move ceiling as learning/sessions.
 type Side = "white" | "black";
-const names = { p: "pion", n: "cavalier", b: "fou", r: "tour", q: "dame", k: "roi" };
+export const pieceNames = { p: "pion", n: "cavalier", b: "fou", r: "tour", q: "dame", k: "roi" };
 const uci = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
 const grades = new Set(["excellent", "good", "inaccuracy", "mistake", "blunder"]);
 
@@ -17,13 +17,13 @@ export function matchesReview(move: ChessMoveData, review: Review) {
     [review.evaluation_before_type, review.evaluation_after_type].every(t => t === "centipawn" || t === "mate");
 }
 
-function describe(move: Move) {
-  const path = `${names[move.piece]} de ${move.from} à ${move.to}`;
+export function describeMove(move: Move) {
+  const path = `${pieceNames[move.piece]} de ${move.from} à ${move.to}`;
   if (move.isKingsideCastle() || move.isQueensideCastle()) {
     return `${move.isKingsideCastle() ? "Petit" : "Grand"} roque · ${path}`;
   }
-  const action = move.captured ? `, prise de la pièce adverse (${names[move.captured]})` : "";
-  const promotion = move.promotion ? `, promotion en ${names[move.promotion]}` : "";
+  const action = move.captured ? `, prise de la pièce adverse (${pieceNames[move.captured]})` : "";
+  const promotion = move.promotion ? `, promotion en ${pieceNames[move.promotion]}` : "";
   const check = move.san.endsWith("#") ? ", échec et mat" : move.san.endsWith("+") ? ", échec" : "";
   return path + action + promotion + check;
 }
@@ -38,8 +38,8 @@ function verifyAlternative(move: ChessMoveData, review: Review) {
     if (best.san !== review.best_move_san || best.lan === played.lan ||
         review.best_variation_uci?.[0] !== best.lan) return null;
     return {
-      played: describe(played), alternative: describe(best),
-      solution: best.lan, solutionFen: best.after, turn: best.color, pieceName: names[best.piece],
+      played: describeMove(played), alternative: describeMove(best),
+      solution: best.lan, solutionFen: best.after, turn: best.color, pieceName: pieceNames[best.piece],
       arrow: { from: best.from as Square, to: best.to as Square },
       castle: best.isKingsideCastle() || best.isQueensideCastle(),
       pawnCapture: best.piece === "p" && Boolean(best.captured),

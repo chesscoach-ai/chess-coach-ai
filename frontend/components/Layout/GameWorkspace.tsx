@@ -16,6 +16,7 @@ import BoardEvaluationBar from "@/components/Board/BoardEvaluationBar";
 import type {
   PlayedMoveData,
 } from "@/components/ChessBoard";
+import SavedMoments from "@/components/Coach/SavedMoments";
 import PostGameMentor from "@/components/Coach/PostGameMentor";
 import { postGameReview } from "@/lib/review/postGame";
 import GameSummary from "@/components/Coach/GameSummary";
@@ -507,6 +508,12 @@ export default function GameWorkspace({
               document.getElementById("game-board")?.scrollIntoView();
             }}
           />}
+          <SavedMoments candidate={original && reviewGameId && guide?.state === "moment" &&
+            !reviews.isAnalyzingGame && !Object.keys(reviews.moveReviewErrors).length &&
+            reviews.moveReviews[guide.index]?.momentReceipt ? {
+              gameId: reviewGameId, fen: guide.fen, played: game.moveData[guide.index].uci,
+              solution: guide.solution, proof: reviews.moveReviews[guide.index].momentReceipt!,
+            } : undefined} />
           {!guide && overview}
         </aside>
       </section>
