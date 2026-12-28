@@ -1,8 +1,10 @@
 export const KNIGHTLY_TARGET_PRICING = {
   currency: "EUR",
-  monthlyCents: 200,
-  annualCents: 1_999,
+  monthlyCents: 399,
+  annualCents: 3_499,
 } as const;
+
+export const NOX_FOUNDERS_PREVIEW = { firstYearCents: 1_999, limit: 500 } as const;
 
 export type KnightlyPricing = {
   target: typeof KNIGHTLY_TARGET_PRICING;
@@ -16,7 +18,7 @@ export type KnightlyPricing = {
 };
 
 function readPositiveCents(value: string | undefined): number | null {
-  if (!value) return null;
+  if (!value || !/^\d+$/.test(value)) return null;
   const cents = Number.parseInt(value, 10);
   return Number.isSafeInteger(cents) && cents > 0 ? cents : null;
 }
