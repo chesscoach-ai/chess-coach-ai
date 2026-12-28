@@ -6,7 +6,8 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export const metadata = { title: "Les premiers pas — Académie Nox" };
 
-export default async function AcademyPage() {
+export default async function AcademyPage({ searchParams }: { searchParams: Promise<{ start?: string | string[] }> }) {
+  const firstMove = (await searchParams).start === "first";
   const access = await getAcademyAccess().catch(() => null);
   if (!access?.allowed) {
     return <main className="mx-auto max-w-lg px-4 py-10 text-white">
@@ -18,5 +19,5 @@ export default async function AcademyPage() {
       </section>
     </main>;
   }
-  return <AcademyExperience key={access.scope ?? "session"} scope={access.scope} authenticated={access.authenticated} />;
+  return <AcademyExperience key={JSON.stringify([access.scope, firstMove])} firstMove={firstMove} scope={access.scope} authenticated={access.authenticated} />;
 }
