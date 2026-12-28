@@ -1,3 +1,5 @@
+import type { Square } from "chess.js";
+
 /** Original, fixed instructional positions. These are not engine recommendations. */
 export type AcademyLesson = {
   id: string;
@@ -5,8 +7,8 @@ export type AcademyLesson = {
   fen: string;
   rule: string;
   task: string;
-  from: string;
-  to: string;
+  from: Square;
+  to: Square;
   hint: string;
   success: string;
   goal?: "checkmate";
