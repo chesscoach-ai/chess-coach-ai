@@ -6,18 +6,20 @@ import type { LearningProfile } from "@/lib/learning/types";
 import type { MoveReviewResponse } from "@/services/api/ApiService";
 
 export function useLearningProfile(input: {
+  authenticated: boolean;
   moves: string[];
   moveReviews: Record<number, MoveReviewResponse>;
   readyToRecord: boolean;
   onRecorded?: () => void;
 }) {
-  const { moves, moveReviews, readyToRecord, onRecorded } = input;
+  const { authenticated, moves, moveReviews, readyToRecord, onRecorded } = input;
   const [profile, setProfile] = useState<LearningProfile | null>(null);
   const recordedFingerprintRef = useRef("");
   const reviewedMoveCount = Object.keys(moveReviews).length;
   const movesFingerprint = useMemo(() => moves.join(" "), [moves]);
 
   useEffect(() => {
+    if (!authenticated) return;
     const timer = window.setTimeout(async () => {
       const response = await fetch("/api/learning/profile", {
         cache: "no-store",
@@ -27,13 +29,16 @@ export function useLearningProfile(input: {
       setProfile(payload.profile);
     }, 0);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [authenticated]);
 
   useEffect(() => {
     if (
+      !authenticated ||
       !readyToRecord ||
       moves.length === 0 ||
       reviewedMoveCount !== moves.length ||
+      // Never send a synthetic mate offset as a learning score.
+      Object.values(moveReviews).some(review => review.evaluation_loss > 100) ||
       recordedFingerprintRef.current === movesFingerprint
     ) {
       return;
@@ -66,6 +71,7 @@ export function useLearningProfile(input: {
 
     return () => window.clearTimeout(timer);
   }, [
+    authenticated,
     moveReviews,
     moves,
     onRecorded,

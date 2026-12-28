@@ -127,6 +127,7 @@ function LastMoveSummary({
 }
 
 export function LivePrecisionCard({
+  neutral,
   accuracy,
   reviewedMoveCount,
   opponentAccuracy,
@@ -134,6 +135,7 @@ export function LivePrecisionCard({
   impact,
   impactKey,
 }: {
+  neutral?: boolean;
   accuracy: number | null;
   reviewedMoveCount: number;
   opponentAccuracy: number | null;
@@ -152,7 +154,7 @@ export function LivePrecisionCard({
         <div className="flex min-w-0 items-center gap-4">
           <div>
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gray-500">
-            Ta précision
+            {neutral ? "Blancs" : "Ta précision"}
           </p>
           <div className="flex items-baseline gap-1.5">
             <p className="text-xl font-black text-white">
@@ -175,7 +177,7 @@ export function LivePrecisionCard({
 
           <div className="border-l border-gray-800 pl-4">
             <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-gray-600">
-              Adversaire
+              {neutral ? "Noirs" : "Adversaire"}
             </p>
             <p className="text-sm font-black text-gray-300">
               {opponentAccuracy !== null ? `${opponentAccuracy}%` : "—"}

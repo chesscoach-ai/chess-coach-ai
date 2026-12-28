@@ -25,7 +25,8 @@ describe("missions personnalisées de Nox", () => {
     expect(mission.reason).toContain("J’ai remarqué");
     expect(mission.quiz?.correctAnswer).toBe(0);
     const solutions = mission.exerciseIds.map((id) => buildExercise(PGN_EXAMPLES.find((item) => item.id === id)!.pgn).solutionSan);
-    expect(solutions.every((solution) => solution.startsWith("O-O"))).toBe(true);
+    expect(solutions.length).toBeGreaterThan(0);
+    for (const solution of solutions) expect(solution).toMatch(/^O-O/);
   });
 
   it("utilise uniquement des positions existantes et une durée de 3 à 5 minutes", () => {

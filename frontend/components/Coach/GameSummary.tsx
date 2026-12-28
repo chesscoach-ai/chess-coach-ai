@@ -220,7 +220,7 @@ export default function GameSummary({
         <SummaryStat
           label="Perte moyenne"
           value={
-            analysedMoves > 0
+            isAnalysisComplete && reviews.every(r => r.evaluation_before_type === "centipawn" && r.evaluation_after_type === "centipawn")
               ? formatPawnLoss(averageLoss)
               : "—"
           }
@@ -249,16 +249,14 @@ export default function GameSummary({
               classification={classification}
               label={label}
               count={
-                classificationCounts[
-                  classification
-                ]
+                isAnalysisComplete ? classificationCounts[classification] : null
               }
             />
           ),
         )}
       </div>
 
-      {analysedMoves > 0 ? (
+      {isAnalysisComplete ? (
         <CoachSummary
           counts={classificationCounts}
           averageLoss={averageLoss}
@@ -267,7 +265,7 @@ export default function GameSummary({
           totalMoves={filteredTotalMoves}
         />
       ) : (
-        <EmptySummary />
+        analysedMoves ? <p>Bilan en attente des coups manquants.</p> : <EmptySummary />
       )}
 
       {firstCriticalMoveIndex !== null &&
@@ -495,7 +493,7 @@ function ClassificationStat({
 }: {
   classification: MoveClassification;
   label: string;
-  count: number;
+  count: number | null;
 }) {
   return (
     <div
@@ -507,7 +505,7 @@ function ClassificationStat({
       ].join(" ")}
     >
       <p className="text-2xl font-bold">
-        {count}
+        {count ?? "—"}
       </p>
 
       <p className="mt-1 text-xs font-medium">

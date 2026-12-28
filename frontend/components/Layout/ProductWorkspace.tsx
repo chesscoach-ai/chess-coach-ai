@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import OnlineGameHistory, {
   type OpenedGameReview,
 } from "@/components/Analysis/OnlineGameHistory";
+import AnalysisAccess from "@/components/Analysis/AnalysisAccess";
 import GameWorkspace from "@/components/Layout/GameWorkspace";
 import WorkspaceMenu from "@/components/Layout/WorkspaceMenu";
 import MultiplayerWorkspace, {
@@ -62,6 +63,7 @@ export default function ProductWorkspace({
     useState(0);
   const [reviewError, setReviewError] =
     useState("");
+  const [directSide, setDirectSide] = useState<"white" | "black">();
   const [directAnalysisPgn, setDirectAnalysisPgn] = useState<string | undefined>();
   const [requestedMultiplayerKind, setRequestedMultiplayerKind] =
     useState<MultiplayerKind>("launcher");
@@ -122,7 +124,8 @@ export default function ProductWorkspace({
     setReviewError("");
   }
 
-  function openDirectAnalysis(pgn?: string): void {
+  function openDirectAnalysis(pgn?: string, side?: "white" | "black"): void {
+    setDirectSide(side);
     setOpenedReview(null);
     setDirectAnalysisPgn(pgn);
     setReviewError("");
@@ -244,7 +247,9 @@ export default function ProductWorkspace({
 
           {analysisEntitlement.hasAccess || openedReview || !currentUser ? (
             <>
+            <AnalysisAccess>
             <GameWorkspace
+              authenticated={Boolean(currentUser)}
               key={
                 openedReview?.game.id ?? directAnalysisPgn ?? "free-analysis"
               }
@@ -255,7 +260,7 @@ export default function ProductWorkspace({
                 openedReview?.game.id
               }
               reviewedPlayerColor={
-                openedReview?.game.youAre
+                openedReview?.game.youAre ?? directSide
               }
               onReviewSaved={() => {
                 setHistoryRefreshKey(
@@ -264,6 +269,7 @@ export default function ProductWorkspace({
                 );
               }}
             />
+            </AnalysisAccess>
             {!currentUser && <p className="rounded-xl border border-gray-800 bg-gray-900/55 px-4 py-3 text-sm leading-6 text-gray-400"><strong className="text-gray-200">Mode découverte.</strong> Tu peux jouer et lire les explications de Nox. La connexion sert seulement à retrouver ce qu’il apprend de tes parties.</p>}
             </>
           ) : (

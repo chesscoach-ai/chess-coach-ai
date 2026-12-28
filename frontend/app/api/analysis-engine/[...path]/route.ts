@@ -59,6 +59,10 @@ export async function POST(
       },
       body: await request.text(),
     });
+    // A match may have started while Stockfish was calculating.
+    if (player && await hasActiveCompetitiveGame(player.id)) {
+      throw new Error("FAIR_PLAY_RESTRICTED");
+    }
     return new Response(response.body, {
       status: response.status,
       headers: {
