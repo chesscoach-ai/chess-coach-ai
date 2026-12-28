@@ -4,8 +4,8 @@ export const NOX_START_OPTIONS = [
   {
     id: "learn",
     title: "Découvrir avec Nox",
-    description: "Essaie une première position et découvre les idées du jeu.",
-    href: "/?mode=progression",
+    description: "Apprends à déplacer les pièces, puis réussis ton premier mat.",
+    href: "/academy",
   },
   {
     id: "play",

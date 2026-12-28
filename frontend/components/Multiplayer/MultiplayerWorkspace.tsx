@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { Chess } from "chess.js";
 
 import ChessBoard from "@/components/ChessBoard";
@@ -235,13 +236,14 @@ export function PlayLauncher({
   onHistory: () => void;
   onOpenProgress: () => void;
 }) {
+  const router = useRouter();
   const previewGame = useChessGame();
   const { mission } = useNoxMission();
   const dailySession = useMemo(() => mission ? buildNoxDailySession({ mission, stored: mission.preview ? null : readStoredNoxDailySession(), timeZone: resolvedTimeZone() }) : null, [mission]);
 
   return (
     <section className="-mx-3 w-auto overflow-hidden border-y border-gray-800 bg-gray-900 shadow-2xl sm:mx-auto sm:w-full sm:max-w-7xl sm:rounded-3xl sm:border">
-      <KnightlyRitualCard currentUser={currentUser} mission={mission} dailySession={dailySession} onPlay={(resume) => onSelect(ritualPlayKind(resume, Boolean(currentUser)))} onProgress={onOpenProgress} onDiscover={onAnalyze} />
+      <KnightlyRitualCard currentUser={currentUser} mission={mission} dailySession={dailySession} onPlay={(resume) => onSelect(ritualPlayKind(resume, Boolean(currentUser)))} onProgress={onOpenProgress} onDiscover={onAnalyze} onLearn={() => router.push("/academy")} />
 
       <div className="grid items-start gap-4 p-1.5 sm:gap-5 sm:p-6 xl:grid-cols-[minmax(560px,720px)_minmax(320px,390px)] xl:justify-center">
         <div className="min-w-0">
