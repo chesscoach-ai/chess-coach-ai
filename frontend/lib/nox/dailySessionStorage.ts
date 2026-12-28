@@ -2,16 +2,24 @@ import type { NoxDailySession, StoredNoxDailySession } from "@/lib/nox/dailySess
 
 export const NOX_DAILY_SESSION_STORAGE_KEY = "knightly:nox-daily-session:v1";
 
-export function readStoredNoxDailySession(): StoredNoxDailySession | null {
+export function scopeOf(id: string) {
+  return id.match(/:(guest|[0-9a-f]{64})$/)?.[1];
+}
+
+function key(scope?: string) {
+  return scope ? NOX_DAILY_SESSION_STORAGE_KEY + ":" + scope : NOX_DAILY_SESSION_STORAGE_KEY;
+}
+
+export function readStoredNoxDailySession(scope?: string): StoredNoxDailySession | null {
   if (typeof window === "undefined") return null;
   try {
-    const parsed = JSON.parse(window.localStorage.getItem(NOX_DAILY_SESSION_STORAGE_KEY) ?? "null") as StoredNoxDailySession | null;
+    const parsed = JSON.parse(window.localStorage.getItem(key(scope)) ?? "null") as StoredNoxDailySession | null;
     return parsed?.schemaVersion === 1 ? parsed : null;
   } catch { return null; }
 }
 
 export function storeNoxDailySession(session: NoxDailySession, completionEventSent = false): StoredNoxDailySession {
-  const previous = readStoredNoxDailySession();
+  const previous = readStoredNoxDailySession(scopeOf(session.sessionId));
   const stored: StoredNoxDailySession = {
     schemaVersion: 1,
     sessionId: session.sessionId,
@@ -25,7 +33,7 @@ export function storeNoxDailySession(session: NoxDailySession, completionEventSe
     updatedAt: session.updatedAt,
     completionEventSent: completionEventSent || (previous?.sessionId === session.sessionId && previous.completionEventSent),
   };
-  window.localStorage.setItem(NOX_DAILY_SESSION_STORAGE_KEY, JSON.stringify(stored));
+  try { window.localStorage.setItem(key(scopeOf(session.sessionId)), JSON.stringify(stored)); } catch { /* Session only. */ }
   return stored;
 }
 
@@ -34,13 +42,13 @@ export function startStoredNoxDailySession(session: NoxDailySession, now = new D
 }
 
 export function recordStoredDailyExercise(input: { sessionId: string; exerciseId: string; success: boolean; exercisesTotal: number; now?: Date }): StoredNoxDailySession | null {
-  const stored = readStoredNoxDailySession();
+  const stored = readStoredNoxDailySession(scopeOf(input.sessionId));
   if (!stored || stored.sessionId !== input.sessionId || stored.completedExerciseIds.includes(input.exerciseId)) return stored;
   const completedExerciseIds = [...stored.completedExerciseIds, input.exerciseId];
   const now = input.now ?? new Date();
   const completed = completedExerciseIds.length >= input.exercisesTotal;
   const next = { ...stored, status: completed ? "completed" as const : "started" as const, completedExerciseIds, successfulExercises: stored.successfulExercises + (input.success ? 1 : 0), completedAt: completed ? now.toISOString() : null, updatedAt: now.toISOString() };
-  window.localStorage.setItem(NOX_DAILY_SESSION_STORAGE_KEY, JSON.stringify(next));
+  try { window.localStorage.setItem(key(scopeOf(input.sessionId)), JSON.stringify(next)); } catch { /* Session only. */ }
   return next;
 }
 

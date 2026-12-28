@@ -1,3 +1,4 @@
+import { playerScope } from "@/lib/nox/playerScope";
 import Image from "next/image";
 
 import AccountMenu from "@/components/Auth/AccountMenu";
@@ -22,6 +23,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
     ? {
         name: session.user.name ?? session.user.email.split("@")[0],
         email: session.user.email,
+        scope: playerScope(session.user.email.trim().toLocaleLowerCase("fr")),
       }
     : null;
   const entitlement = await getAnalysisEntitlement(

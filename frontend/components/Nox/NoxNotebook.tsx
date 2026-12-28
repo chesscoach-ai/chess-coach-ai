@@ -58,13 +58,13 @@ export default function NoxNotebook({
         </div>}
         <NotebookGroup title="✓ Nous maîtrisons" concepts={summary?.strengths ?? []} tone="text-emerald-300" empty="Pas encore de force confirmée." />
         <NotebookGroup
-          title="À travailler"
+          title="Observations et progrès"
           concepts={[...(summary?.weaknesses ?? []), ...(summary?.learning ?? []), ...(summary?.improving ?? [])]}
           tone="text-amber-300"
           empty="Les tendances apparaîtront après plusieurs parties ou exercices."
         />
         <div>
-          <p className="font-bold text-violet-300">Objectif actuel</p>
+          <p className="font-bold text-violet-300">Objectif enregistré</p>
           <p className="mt-1 leading-5 text-gray-300">
             {goal?.label ?? "Construire assez d’observations pour choisir un objectif fiable."}
           </p>
