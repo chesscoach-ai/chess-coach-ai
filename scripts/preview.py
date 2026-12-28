@@ -49,7 +49,7 @@ def check():
                 raise RuntimeError(f"Port local {port} indisponible. Aucun serveur arrêté.") from exc
 
 
-def ready(processes, url):
+def ready(processes, url, *, academy=False):
     local = build_opener(ProxyHandler({}))
     deadline = time.monotonic() + 90
     while time.monotonic() < deadline:
@@ -57,11 +57,18 @@ def ready(processes, url):
             raise RuntimeError("Un serveur s’est arrêté. Consulte les messages précédents.")
         try:
             with local.open(url, timeout=5) as response:
-                if json.load(response).get("engine") == "ready":
+                data = json.load(response)
+                if academy:
+                    if data.get("allowed") is not True or data.get("scope") != "guest":
+                        raise RuntimeError("Accès invité non confirmé. Vérifie la configuration locale.")
+                    return
+                if data.get("engine") == "ready":
                     return
         except (OSError, ValueError):
             pass
         time.sleep(0.5)
+    if academy:
+        raise RuntimeError("Vérification d’accès indisponible. Consulte les messages du frontend.")
     raise RuntimeError("Moteur indisponible. Vérifie STOCKFISH_PATH et les dépendances.")
 
 
@@ -77,7 +84,9 @@ def main():
         ready(children, env["BACKEND_URL"] + "/ready")
         start([shutil.which("node"), str(NEXT), "dev", "--hostname", HOST, "--port", str(PORT)], WEB)
         ready(children, f"http://{HOST}:{PORT}/api/engine-health")
-        print("Nox prêt sur http://localhost:3000/academy — comptes fictifs uniquement. Ctrl+C pour arrêter.", flush=True)
+        # Compile the fair-play endpoint before starting the browser's four-second check.
+        ready(children, f"http://{HOST}:{PORT}/api/academy/access", academy=True)
+        print(f"Nox prêt sur http://localhost:{PORT}/ — comptes fictifs uniquement. Ctrl+C pour arrêter.", flush=True)
         while all(p.poll() is None for p in children):
             time.sleep(1)
         raise RuntimeError("Un serveur s’est arrêté.")

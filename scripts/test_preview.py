@@ -1,3 +1,4 @@
+from io import BytesIO
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -25,6 +26,16 @@ class LocalPreview(unittest.TestCase):
             (Path(folder) / ".env.local").touch()
             with self.assertRaisesRegex(RuntimeError, "sans fichiers"):
                 preview.check()
+
+    def test_guest_check_must_succeed_before_ready(self):
+        with patch("preview.build_opener") as opener:
+            request = opener.return_value.open
+            for body in [b'{"allowed":false,"scope":"guest"}', b'{"allowed":true,"scope":"other"}']:
+                request.return_value = BytesIO(body)
+                with self.assertRaisesRegex(RuntimeError, "non confirmé"):
+                    preview.ready([], "http://127.0.0.1:3000/api/academy/access", academy=True)
+            request.return_value = BytesIO(b'{"allowed":true,"scope":"guest"}')
+            preview.ready([], "http://127.0.0.1:3000/api/academy/access", academy=True)
 
     def test_busy_port_rejected(self):
         with TemporaryDirectory() as folder:
