@@ -28,6 +28,7 @@ export function resolvedTimeZone(): string {
 
 export function buildNoxDailySession(input: {
   mission: NoxMission;
+  scope?: string;
   stored?: StoredNoxDailySession | null;
   now?: Date;
   timeZone?: string;
@@ -36,7 +37,7 @@ export function buildNoxDailySession(input: {
   const timeZone = input.timeZone ?? resolvedTimeZone();
   const dateKey = getLocalSessionDateKey(now, timeZone);
   const mission = input.mission;
-  const sessionId = `daily:${dateKey}:${mission.id}`;
+  const sessionId = `daily:${dateKey}:${mission.id}${input.scope ? ":" + input.scope : ""}`;
   const canResume = input.stored?.sessionId === sessionId;
   const serverCompletedIds = mission.results.map((result) => result.exerciseId);
   const completedExerciseIds = unique([

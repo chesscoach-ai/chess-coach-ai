@@ -13,6 +13,7 @@ import { trackBetaEvent } from "@/lib/beta/client";
 import { buildNoxDailySession, explainDailySessionChoice, resolvedTimeZone } from "@/lib/nox/dailySessionRules";
 import { markDailySessionCompletionTracked, readStoredNoxDailySession, startStoredNoxDailySession, storeNoxDailySession } from "@/lib/nox/dailySessionStorage";
 import type { StoredNoxDailySession } from "@/lib/nox/dailySessionTypes";
+import type { NoxMission } from "@/lib/nox/missionTypes";
 import type { LearningProfile } from "@/lib/learning/types";
 import { getTrainingActivity } from "@/lib/pgnExerciseProgress";
 
@@ -24,18 +25,24 @@ export default function DailyCoachMission({
   onOpenExercises?: () => void;
 }) {
   void _profile;
+  const { mission, loading, error, scope } = useNoxMission();
+  if (loading || !mission) return <p role="status">Nox prépare ta session…</p>;
+  return <MissionSession key={scope + mission.id} scope={scope} mission={mission} error={error} onOpenExercises={onOpenExercises} />;
+}
+
+export function MissionSession({ mission, scope, error, onOpenExercises }: {
+  mission: NoxMission;
+  scope?: string;
+  error?: string;
+  onOpenExercises?: () => void;
+}) {
   const router = useRouter();
-  const { mission, loading, error, setMission } = useNoxMission();
+  const [failed, setFailed] = useState(false);
   const [answer, setAnswer] = useState<number | null>(null);
-  const [stored, setStored] = useState<StoredNoxDailySession | null>(null);
+  const [stored, setStored] = useState<StoredNoxDailySession | null>(() => readStoredNoxDailySession(scope));
   const viewed = useRef<string | null>(null);
   const completionTracked = useRef<string | null>(null);
-  const session = mission ? buildNoxDailySession({ mission, stored, timeZone: resolvedTimeZone() }) : null;
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => setStored(readStoredNoxDailySession()), 0);
-    return () => window.clearTimeout(timer);
-  }, []);
+  const session = mission ? buildNoxDailySession({ mission, stored, scope, timeZone: resolvedTimeZone() }) : null;
 
   useEffect(() => {
     if (!session || viewed.current === session.sessionId || session.preview) return;
@@ -51,7 +58,7 @@ export default function DailyCoachMission({
     markDailySessionCompletionTracked(session);
   }, [session, stored?.completionEventSent]);
 
-  if (loading || !mission || !session) {
+  if (!session) {
     return <section className="rounded-2xl border border-indigo-900/60 bg-gray-900/60 p-4 text-sm text-gray-400">Nox prépare ta Session du jour…</section>;
   }
 
@@ -65,18 +72,20 @@ export default function DailyCoachMission({
     const activeMission = mission;
     const isResume = activeSession.status === "started";
     trackBetaEvent(isResume ? "daily_session_resumed" : "daily_session_started");
-    setStored(startStoredNoxDailySession(activeSession));
+
 
     const example = PGN_EXAMPLES.find((item) => item.id === nextExerciseId);
     if (!example) return;
     if (activeMission.persistent && !activeMission.preview && activeMission.status === "offered") {
       try {
-        const response = await fetch("/api/nox/missions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "start", missionId: activeMission.id }) });
-        if (response.ok) setMission(await response.json());
+        const response = await fetch("/api/nox/missions", { method: "POST", headers: { "Content-Type": "application/json", ...(scope ? { "X-Nox-Scope": scope } : {}) }, body: JSON.stringify({ action: "start", missionId: activeMission.id }) });
+        if (!response.ok) throw new Error();
       } catch {
-        // La copie locale versionnée permet de continuer ; le serveur resynchronisera au retour.
+        setFailed(true);
+        return;
       }
     }
+    if (!activeSession.preview) setStored(startStoredNoxDailySession(activeSession));
     const exercise = buildExercise(example.pgn, { id: example.id, title: example.title, description: example.description });
     saveExerciseSession({
       ...exercise,
@@ -100,7 +109,7 @@ export default function DailyCoachMission({
   return (
     <section id="daily-session" className="scroll-mt-24 overflow-hidden rounded-3xl border border-indigo-600/70 bg-gradient-to-br from-indigo-950/75 via-gray-900 to-violet-950/45 shadow-[0_22px_70px_rgba(49,46,129,0.22)]" aria-labelledby="daily-session-title">
       <div className="flex items-start gap-3 p-4 sm:gap-4 sm:p-6">
-        <NoxAvatar state={session.status === "completed" ? "success" : session.status === "started" ? "thinking" : "tip"} size="regular" priority />
+        {!scope && <NoxAvatar state={session.status === "completed" ? "success" : session.status === "started" ? "thinking" : "tip"} size="regular" priority />}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-[10px] font-black uppercase tracking-[0.18em] text-indigo-300">{session.preview ? "Aperçu DEV · " : ""}{session.title}</p>
@@ -123,12 +132,13 @@ export default function DailyCoachMission({
         )}
 
         {session.status === "completed" ? (
-          <div className="mt-4 rounded-2xl border border-emerald-700/70 bg-emerald-950/25 p-4" aria-live="polite"><p className="text-lg font-black text-emerald-200">Session terminée ✓</p><p className="mt-1 text-sm leading-6 text-gray-300">Bien joué. Je garde ce résultat en mémoire : tu as reconnu {session.successfulExercises} situation{session.successfulExercises > 1 ? "s" : ""} liée{session.successfulExercises > 1 ? "s" : ""} à ce thème. On le met en pratique dans une partie ?</p><p className="mt-2 text-xs leading-5 text-gray-500">La mémoire et la progression de Nox utilisent uniquement ces résultats vérifiés.</p><div className="mt-4 grid gap-2 sm:grid-cols-2"><Link href="/?mode=multiplayer" onClick={leaveForGame} className="flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-4 text-sm font-black text-white">Jouer une partie</Link><button type="button" onClick={onOpenExercises} className="min-h-11 rounded-xl border border-emerald-700 px-4 text-sm font-black text-emerald-200">Continuer à s’entraîner</button></div>{!session.persistent && <p className="mt-3 text-xs text-gray-400">Connecte-toi pour que Nox puisse se souvenir de ce que vous travaillez ensemble.</p>}</div>
+          <div className="mt-4 rounded-2xl border border-emerald-700/70 bg-emerald-950/25 p-4" aria-live="polite"><p className="text-lg font-black text-emerald-200">Session terminée ✓</p><p className="mt-1 text-sm leading-6 text-gray-300">Tu as reconnu {session.successfulExercises} situation{session.successfulExercises > 1 ? "s" : ""} liée{session.successfulExercises > 1 ? "s" : ""} à ce thème. On le met en pratique dans une partie ?</p><p className="mt-2 text-xs leading-5 text-gray-500">Terminer cette session ne suffit pas à confirmer une maîtrise.</p><div className="mt-4 grid gap-2 sm:grid-cols-2"><Link href="/?mode=multiplayer" onClick={leaveForGame} className="flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-4 text-sm font-black text-white">Jouer une partie</Link><button type="button" onClick={onOpenExercises} className="min-h-11 rounded-xl border border-emerald-700 px-4 text-sm font-black text-emerald-200">Continuer à s’entraîner</button></div>{!session.persistent && <p className="mt-3 text-xs text-gray-400">Connecte-toi pour que Nox puisse se souvenir de ce que vous travaillez ensemble.</p>}</div>
         ) : (
           <button type="button" onClick={() => void begin()} disabled={Boolean(needsQuiz && answer === null)} className="mt-4 min-h-12 w-full rounded-xl bg-indigo-600 px-5 font-black text-white hover:bg-indigo-500 disabled:cursor-not-allowed disabled:bg-gray-800 disabled:text-gray-500">{session.status === "started" ? "Continuer ma session" : "Commencer"}</button>
         )}
 
-        <RecentPractice />
+        {failed && <p role="alert">Démarrage impossible. Vérifie ton compte et réessaie.</p>}
+        {!scope && <RecentPractice />}
       </div>
     </section>
   );
