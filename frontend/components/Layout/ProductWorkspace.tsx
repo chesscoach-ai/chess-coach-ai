@@ -8,7 +8,7 @@ import OnlineGameHistory, {
 } from "@/components/Analysis/OnlineGameHistory";
 import AnalysisAccess from "@/components/Analysis/AnalysisAccess";
 import GameWorkspace from "@/components/Layout/GameWorkspace";
-import WorkspaceMenu from "@/components/Layout/WorkspaceMenu";
+import WorkspaceMenu, { type MenuProps } from "@/components/Layout/WorkspaceMenu";
 import MultiplayerWorkspace, {
   type MultiplayerKind,
 } from "@/components/Multiplayer/MultiplayerWorkspace";
@@ -342,55 +342,6 @@ export default function ProductWorkspace({
   );
 }
 
-export function MobileDock({
-  pillar,
-  onPlay,
-  onCoach,
-  onProgress,
-  onClan,
-}: {
-  pillar: "play" | "coach" | "progress" | "clan";
-  onPlay: () => void;
-  onCoach: () => void;
-  onProgress: () => void;
-  onClan: () => void;
-}) {
-  const items = [
-    { id: "play", label: "Jouer", click: onPlay, path: "M7 4v16l13-8Z" },
-    { id: "progress", label: "Progresser", click: onProgress, path: "M3 19h18M4 14l6-6 4 4 6-7M14 5h6v6" },
-    { id: "clan", label: "Clan", click: onClan, path: "M12 2 3 6v5q1 7 9 11 8-4 9-11V6Z M9 11l2 2 4-4" },
-    { id: "coach", label: "Analyser", click: onCoach, path: "M4 20v-6m6 6V7m6 13V10m3-8v5m-2.5-2.5h5" },
-  ];
-  return (
-    <nav aria-label="Navigation mobile principale"
-      className="safe-bottom fixed inset-x-0 bottom-0 z-50 border-t border-slate-700 bg-[#101329] px-1 pt-2 md:hidden">
-      <div className="mx-auto flex max-w-md gap-1">
-        {items.map(({ id, label, click, path }) => (
-          <button key={id} type="button" aria-current={pillar === id ? "page" : undefined}
-            aria-label={id === "coach" ? "Analyser avec Nox" : undefined} onClick={click}
-            className="flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-bold text-slate-300 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-amber-300 aria-[current=page]:bg-teal-300/15 aria-[current=page]:text-teal-200 motion-safe:active:scale-95">
-            <DockIcon path={path} />
-            {label}
-          </button>
-        ))}
-      </div>
-    </nav>
-  );
-}
-
-function DockIcon({ path }: { path: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      className="h-5 w-5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={path} />
-    </svg>
-  );
+export function MobileDock(props: MenuProps) {
+  return <WorkspaceMenu {...props} mobile />;
 }

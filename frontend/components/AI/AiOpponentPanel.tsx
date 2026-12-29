@@ -1,5 +1,7 @@
 "use client";
 
+import Picto from "@/components/Layout/Picto";
+
 import {
   AI_LEVELS,
   AI_PERSONAS,
@@ -22,14 +24,14 @@ export default function AiOpponentPanel({
   const persona = getAiPersona(opponent.personaId);
 
   return (
-    <section className="rounded-xl border border-gray-800 bg-gray-900 p-3 shadow-lg sm:p-4">
+    <section className="world-panel rounded-3xl border border-gray-800 bg-gray-900 p-3 shadow-lg sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <span
             aria-hidden="true"
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-500/15 text-xl text-blue-200"
           >
-            ♞
+            <Picto name="ai" />
           </span>
           <div className="min-w-0">
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-400">
@@ -38,7 +40,7 @@ export default function AiOpponentPanel({
             <p className="truncate text-sm font-bold text-white">
               {opponent.enabled
                 ? `${persona.name} · ${level.estimatedElo} Elo`
-                : "Configurer un duel d’entraînement"}
+                : "Duel d’entraînement"}
             </p>
           </div>
         </div>
@@ -100,7 +102,7 @@ export default function AiOpponentPanel({
           <button
             type="button"
             onClick={opponent.startNewGame}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-black text-white transition hover:bg-blue-500"
+            className="world-action min-h-11 rounded-xl bg-blue-600 px-4 py-2 text-xs font-black text-white transition hover:bg-blue-500"
           >
             {opponent.enabled
               ? "Rejouer"
@@ -172,7 +174,7 @@ function CompactSelect({
       onChange={(event) =>
         onChange(event.target.value)
       }
-      className="max-w-40 rounded-lg border border-gray-700 bg-gray-950 px-2.5 py-2 text-xs font-semibold text-gray-200 outline-none focus:border-blue-500"
+      className="min-h-11 max-w-40 rounded-xl border border-gray-700 bg-gray-950 px-2.5 py-2 text-xs font-semibold text-gray-200 outline-none focus:border-blue-500"
     >
       {options.map((option) => (
         <option

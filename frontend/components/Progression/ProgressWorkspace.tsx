@@ -1,5 +1,7 @@
 "use client";
 
+import Picto from "@/components/Layout/Picto";
+
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -113,7 +115,7 @@ export default function ProgressWorkspace({ currentUser, onOpenExercises }: { cu
       <section aria-labelledby="skills-title" className="space-y-2">
         <h2 id="skills-title" className="text-lg font-bold">Carte des compétences</h2>
         <p className="text-sm leading-5 text-slate-300">{!currentUser
-          ? "Mode invité · Connecte-toi pour conserver les observations de Nox."
+          ? "Connecte-toi pour garder tes observations."
           : established ? "Ouvre un thème pour voir les observations du Carnet."
           : "Il faut au moins trois observations par thème pour confirmer une tendance."}</p>
         <div className="grid grid-cols-2 items-start gap-2 md:grid-cols-4">
@@ -123,7 +125,8 @@ export default function ProgressWorkspace({ currentUser, onOpenExercises }: { cu
             const count = item?.observations ?? 0;
             return <details key={id} className={panel}>
               <summary className="cursor-pointer list-none p-3 focus-visible:outline-2 focus-visible:outline-teal-300">
-                <span className="block text-sm font-semibold">{labels[id]}</span>
+                <span className="world-trigger mb-2 grid size-9 place-items-center rounded-xl"><Picto name={id} size={22} /></span>
+                <span className="block text-sm font-extrabold">{labels[id]}</span>
                 <span className={tones[status] + " mt-1 block text-xs font-bold"}>{status}</span>
                 <span className="mt-1 flex justify-between text-xs text-slate-400">{count} observation{count > 1 ? "s" : ""}<span aria-hidden>⌄</span></span>
               </summary>

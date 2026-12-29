@@ -1,5 +1,7 @@
 "use client";
 
+import Picto, { type SymbolName } from "@/components/Layout/Picto";
+
 import { useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Chess } from "chess.js";
@@ -62,7 +64,7 @@ export default function MultiplayerWorkspace({
 
   return (
     <div id="multiplayer-workspace" className="scroll-mt-20 space-y-4 sm:space-y-6">
-      {(currentUser || kind !== "launcher") && <MultiplayerProfileBar
+      {(currentUser || (kind !== "launcher" && kind !== "community")) && <MultiplayerProfileBar
         currentUser={currentUser}
         onOpenCommunity={() => selectKind("community")}
       />}
@@ -128,7 +130,7 @@ export default function MultiplayerWorkspace({
         <div className="space-y-4">
           <ModeHeader
             title="Jouer sur cet écran"
-            description="Deux joueurs, un appareil, aucun classement"
+            description="À deux, aucun classement"
             onBack={() => selectKind("launcher")}
           />
           <LocalMatch onAnalyze={onAnalyzePgn} />
@@ -242,11 +244,11 @@ export function PlayLauncher({
   const dailySession = useMemo(() => mission ? buildNoxDailySession({ mission, scope, stored: mission.preview || !scope ? null : readStoredNoxDailySession(scope), timeZone: resolvedTimeZone() }) : null, [mission, scope]);
 
   return (
-    <section className="-mx-3 w-auto overflow-hidden border-y border-gray-800 bg-gray-900 shadow-2xl sm:mx-auto sm:w-full sm:max-w-7xl sm:rounded-3xl sm:border">
+    <section className="w-auto rounded-3xl sm:mx-auto sm:w-full sm:max-w-7xl sm:rounded-3xl sm:border">
       <KnightlyRitualCard currentUser={currentUser} mission={mission} dailySession={dailySession} onPlay={(resume) => onSelect(ritualPlayKind(resume, Boolean(currentUser)))} onProgress={onOpenProgress} onDiscover={onAnalyze} onLearn={() => router.push("/academy")} />
 
-      <div className="grid items-start gap-4 p-1.5 sm:gap-5 sm:p-6 xl:grid-cols-[minmax(560px,720px)_minmax(320px,390px)] xl:justify-center">
-        <div className="min-w-0">
+      <div className="grid items-start gap-4 pt-4 sm:gap-5 sm:p-6 xl:grid-cols-[minmax(560px,720px)_minmax(320px,390px)] xl:justify-center">
+        <div className="hidden min-w-0 md:block">
           <ChessBoard
             game={previewGame}
             mode="competitive"
@@ -258,38 +260,34 @@ export function PlayLauncher({
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 px-2 pb-3 sm:gap-3 sm:px-0 sm:pb-0 xl:grid-cols-1">
+        <div className="grid grid-cols-2 gap-3 pb-3 sm:gap-3 sm:px-0 sm:pb-0 xl:grid-cols-1">
         <LaunchChoice
-          icon="♞"
-          title="Jouer contre l’ordinateur"
-          description="Ton niveau, sans compte"
-          accent="violet"
+          icon="ai"
+          title="contre l’ordinateur"
+          description="Sans compte"
           onClick={() => onSelect("ai")}
         />
         <LaunchChoice
-          icon="⚡"
-          title="Jouer en ligne"
+          icon="online"
+          title="en ligne"
           description={currentUser ? "Un adversaire de ton niveau" : "Compte nécessaire"}
-          accent="blue"
           onClick={() => onSelect("online")}
         />
         <LaunchChoice
-          icon="🤝"
-          title="Jouer avec un ami"
+          icon="friend"
+          title="avec un ami"
           description={currentUser ? "Invitation privée" : "Compte nécessaire"}
-          accent="cyan"
           onClick={() => onSelect("friend")}
         />
         <LaunchChoice
-          icon="♟"
-          title="Jouer sur cet écran"
+          icon="local"
+          title="sur cet écran"
           description="Deux joueurs, un appareil"
-          accent="gray"
           onClick={() => onSelect("local")}
         />
         <div className="col-span-2 grid grid-cols-2 gap-2 xl:col-span-1">
-          <button type="button" onClick={onAnalyze} className="min-h-12 rounded-xl border border-violet-800 bg-violet-950/25 px-3 py-2 text-left text-xs font-bold text-violet-200 hover:bg-violet-950/45">💡 Analyser avec Nox</button>
-          <button type="button" onClick={onHistory} className="min-h-12 rounded-xl border border-gray-700 bg-gray-950/45 px-3 py-2 text-left text-xs font-bold text-gray-300 hover:bg-gray-800">◷ Mes parties</button>
+          <button type="button" onClick={onAnalyze} className="flex items-center justify-center gap-2 min-h-12 rounded-xl border border-violet-800 bg-violet-950/25 px-3 py-2 text-left text-xs font-bold text-violet-200 hover:bg-violet-950/45"><Picto name="coach" size={19} />Analyser avec Nox</button>
+          <button type="button" onClick={onHistory} className="flex items-center justify-center gap-2 min-h-12 rounded-xl border border-gray-700 bg-gray-950/45 px-3 py-2 text-left text-xs font-bold text-gray-300 hover:bg-gray-800"><Picto name="history" size={19} />Mes parties</button>
         </div>
         </div>
       </div>
@@ -301,37 +299,28 @@ function LaunchChoice({
   icon,
   title,
   description,
-  accent,
   onClick,
 }: {
-  icon: string;
+  icon: SymbolName;
   title: string;
   description: string;
-  accent: "blue" | "violet" | "cyan" | "gray";
   onClick: () => void;
 }) {
-  const accentClasses = {
-    blue: "border-blue-600 bg-blue-600/15 hover:border-blue-400 hover:bg-blue-600/25",
-    violet:
-      "border-violet-800 bg-violet-950/25 hover:border-violet-500 hover:bg-violet-950/45",
-    cyan: "border-cyan-900 bg-cyan-950/20 hover:border-cyan-600 hover:bg-cyan-950/35",
-    gray: "border-gray-700 bg-gray-950/45 hover:border-gray-500 hover:bg-gray-800",
-  }[accent];
-
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`group flex min-h-[100px] flex-col items-start gap-2 rounded-2xl border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300 motion-reduce:transition-none xl:min-h-20 xl:flex-row xl:items-center xl:gap-3 ${accentClasses}`}
+      aria-label={`Jouer ${title} · ${description}`}
+      className="launch-card group flex min-h-32 flex-col items-center gap-2 rounded-3xl border p-3 text-center xl:text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300 motion-reduce:transition-none xl:min-h-20 xl:flex-row xl:items-center xl:gap-3"
     >
       <span
         aria-hidden="true"
-        className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-gray-950/70 text-xl shadow-inner xl:h-11 xl:w-11"
+        className="launch-symbol grid size-12 shrink-0 place-items-center rounded-2xl"
       >
-        {icon}
+        <Picto name={icon} size={29} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-extrabold leading-tight text-white xl:text-base">{title}</span>
+        <span className="block text-base font-extrabold leading-tight first-letter:uppercase text-white xl:text-base">{title}</span>
         <span className="mt-1 block text-xs leading-5 text-gray-300">
           {description}
         </span>
