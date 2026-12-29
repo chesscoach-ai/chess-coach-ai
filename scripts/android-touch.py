@@ -1,6 +1,9 @@
-"""Run from frontend with Chromium, Playwright and local Next dev on port 3005."""
+"""Run from frontend with Chromium, Playwright and local Next on NOX_LOCAL_PORT (default 3005)."""
 from playwright.sync_api import sync_playwright
 from pathlib import Path
+import os
+
+base = "http://localhost:" + str(int(os.getenv("NOX_LOCAL_PORT", "3005")))
 from shutil import which
 from tempfile import mkdtemp
 out = Path(mkdtemp(prefix='nox-touch-'))
@@ -53,9 +56,9 @@ with sync_playwright() as pw:
         p.screenshot(path=out / f'off{w}.png')
         print('offline', w)
         p.context.set_offline(False)
-        p.route('**/*', lambda r: r.continue_() if r.request.url.startswith('http://localhost:3005/') else r.abort())
+        p.route('**/*', lambda r: r.continue_() if r.request.url.startswith(base + '/') else r.abort())
         p.set_default_timeout(45000)
-        p.goto('http://localhost:3005/academy')
+        p.goto(base + '/academy')
         p.locator('#academy-continue').tap()
         board(p)
         play(p, 'e2', 'e3')

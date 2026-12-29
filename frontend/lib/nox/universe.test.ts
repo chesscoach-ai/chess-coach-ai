@@ -26,12 +26,19 @@ describe("Mon Nox", () => {
 it("keeps the existing palette when optional preferences are invalid", () => {
   const look = { color: "#123456", crest: 2 };
   for (const voice of ["constructor", "__proto__", ["calm"], null, 0]) {
-    expect(decodeUniverse(JSON.stringify({ ...look, voice, pin: "unknown" }))).toEqual(look);
+    expect(decodeUniverse(JSON.stringify({ ...look, voice, skin: "unknown" }))).toEqual(look);
   }
   for (const voice of ["calm", "friendly", "lively"]) {
-    for (const pin of ["sun", "drop"]) {
-      const chosen = { ...look, voice, pin };
+    for (const skin of ["ember", "frost"]) {
+      const chosen = { ...look, voice, skin };
       expect(decodeUniverse(JSON.stringify(chosen))).toEqual(chosen);
     }
+  }
+});
+
+it("ignores retired pins without losing tone or palette", () => {
+  for (const pin of ["sun", "drop"]) {
+    const saved = { color: "#123456", crest: 1, voice: "calm" };
+    expect(decodeUniverse(JSON.stringify({ ...saved, pin }))).toEqual(saved);
   }
 });

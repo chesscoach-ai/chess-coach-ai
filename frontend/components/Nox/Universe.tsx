@@ -1,7 +1,6 @@
 "use client";
 
 import { useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import Charm from "./Charm";
 import { voices, crests, decodeUniverse, ink, original, palettes, universeKey, type Universe } from "@/lib/nox/universe";
 import NoxStage from "./NoxStage";
 import { Crest, StyleContext } from "./Crest";
@@ -102,7 +101,7 @@ export function Wardrobe() {
       <div className="world-panel overflow-hidden px-4 py-4 text-center">
         <h2 id="wardrobe-title" className="text-2xl font-black">Mon Nox</h2>
         <button type="button" aria-label="Saluer Nox" className="rounded-full" onClick={() => setGreeting(greeting % 3 + 1)}>
-          <NoxStage key={greeting} happy={greeting % 2 === 1} />
+          <NoxStage key={greeting} />
         </button>
         <p aria-live="polite" className="mb-2 font-bold">{voices[voice].hello[greeting]}</p>
         <div role="group" aria-label="Personnalité" className="mb-3 flex gap-1">
@@ -111,12 +110,14 @@ export function Wardrobe() {
               className="world-emblem min-h-11 flex-1 rounded-xl bg-white/10 text-sm font-bold"
               onClick={() => { choose({ ...look, voice: id }); setGreeting(0); }}>{voices[id].label}</button>)}
         </div>
-        <div role="group" aria-label="Broche" className="mb-4 flex gap-1">
-          {([[undefined, "Sans"], ["sun", "Soleil"], ["drop", "Goutte"]] as const).map(([pin, label]) =>
-            <button key={label} type="button" aria-pressed={pin === look.pin}
-              className="world-emblem flex min-h-11 flex-1 flex-col items-center justify-center rounded-xl bg-white/10 py-1 text-sm font-bold"
-              onClick={() => choose({ ...look, pin })}>
-              {pin ? <Charm happy={look.pin === pin} pin={pin} /> : <span aria-hidden="true" className="text-2xl">∅</span>}
+        <div role="group" aria-label="Tenue de Nox" className="mb-4 flex gap-2">
+          {([["classic", "Classique"], ["ember", "Braise"], ["frost", "Givre"]] as const).map(([skin, label]) =>
+            <button key={skin} type="button" aria-pressed={skin === (look.skin ?? "classic")}
+              className="world-emblem flex min-w-0 flex-1 flex-col items-center overflow-hidden rounded-2xl bg-white/10 py-1 text-sm font-bold"
+              onClick={() => choose({ ...look, skin: skin === "classic" ? undefined : skin })}>
+              <span className="relative block size-14">
+                <span className="absolute left-1/2 top-1/2 -translate-1/2 scale-[0.56]"><NoxStage compact preview={skin} /></span>
+              </span>
               {label}
             </button>)}
         </div>

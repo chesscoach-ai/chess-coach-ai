@@ -17,7 +17,7 @@ export const voices = {
   lively: { label: "Enjoué", hello: ["Prêt pour une aventure ?", "Tope là, partenaire !", "En piste !", "Cap sur les 64 cases !"],
     heart: "Cœur reçu ! À nous deux, les 64 cases !", start: "En piste ! Une leçon ou une partie ?" },
 } as const;
-export type Universe = { color: string; crest: number; pin?: "sun" | "drop"; voice?: keyof typeof voices };
+export type Universe = { color: string; crest: number; skin?: "ember" | "frost"; voice?: keyof typeof voices };
 export const original: Universe = { color: palettes[0][1], crest: 0 };
 export const universeKey = (scope: string | null) => scope ? "nox:universe:v1:" + scope : null;
 
@@ -28,7 +28,7 @@ export function decodeUniverse(raw: string | null): Universe {
     if (typeof data?.color === "string" && /^#[0-9a-f]{6}$/i.test(data.color)
         && Number.isInteger(data.crest) && crests[data.crest]) {
       const look: Universe = { color: data.color.toLowerCase(), crest: data.crest };
-      if (data.pin === "sun" || data.pin === "drop") look.pin = data.pin;
+      if (data.skin === "ember" || data.skin === "frost") look.skin = data.skin;
       if (typeof data.voice === "string" && Object.hasOwn(voices, data.voice)) look.voice = data.voice;
       return look;
     }
