@@ -6,7 +6,7 @@ import type { NoxRankId } from "@/lib/nox/progressionTypes";
 
 export default function NoxStage({ compact = false, rank = "squire" }: { compact?: boolean; rank?: NoxRankId }) {
   return (
-    <div aria-hidden="true" className={`relative isolate shrink-0 ${compact ? "size-24" : "size-36 [@media(max-height:680px)]:size-24"}`}>
+    <div aria-hidden="true" className={`pointer-events-none relative isolate shrink-0 ${compact ? "size-24" : "size-36 [@media(max-height:680px)]:size-24"}`}>
       <div className="absolute -inset-x-14 -inset-y-6 -z-10 bg-[radial-gradient(ellipse,var(--aura),transparent_68%)] opacity-40" />
       <svg viewBox="0 0 200 140" className="absolute -left-1/4 top-0 -z-10 h-full w-[150%]" fill="none">
         <ellipse cx="100" cy="122" rx="60" ry="12" fill="#121538" stroke="var(--light)" strokeWidth="2"/>

@@ -811,3 +811,13 @@ summary {
     70% { transform:translateY(-2%) rotate(2deg); }
   }
 }
+
+.guide-notes { font-family: Nunito, ui-rounded, system-ui, sans-serif; }
+.nox-bubble { border: 1px solid #494669; }
+@media (prefers-reduced-motion: no-preference) {
+  .nox-bubble { animation: nox-reply .18s ease-out; }
+  @keyframes nox-reply {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}

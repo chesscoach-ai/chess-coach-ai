@@ -1,19 +1,17 @@
+import GuideBubble, { type GuideProps } from "./GuideBubble";
 import Link from "next/link";
 import LessonTrack from "@/components/Academy/LessonTrack";
 import NoxStage from "@/components/Nox/NoxStage";
 import { ACADEMY_LESSONS } from "@/lib/academy/curriculum";
 import { chapters } from "@/lib/academy/path";
-import { nextAcademyLessonIndex, type AcademyProgress } from "@/lib/academy/progress";
+import { nextAcademyLessonIndex } from "@/lib/academy/progress";
 
-type Props = {
-  progress: AcademyProgress;
-  localMessage: string;
-  onOpen: (index: number) => void;
-};
+type Props = GuideProps & { localMessage: string };
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300";
 
-export default function AcademyPath({ progress, localMessage, onOpen }: Props) {
+export default function AcademyPath(props: Props) {
+  const { progress, localMessage, onOpen } = props;
   const next = nextAcademyLessonIndex(progress);
   const lesson = ACADEMY_LESSONS[next];
   const count = progress.completedIds.length;
@@ -35,14 +33,16 @@ export default function AcademyPath({ progress, localMessage, onOpen }: Props) {
             <div className="mt-3"><LessonTrack completed={progress.completedIds} /></div>
           </div>
         </div>
+        <GuideBubble {...props}>
         <button id="academy-continue" onClick={() => onOpen(next)}
           className={`mt-2 flex min-h-16 shadow-[0_4px_0_#13877f] motion-safe:active:translate-y-0.5 active:shadow-none w-full items-center justify-between gap-2 rounded-2xl world-action bg-teal-300 px-4 py-2 text-left font-black text-slate-950 hover:bg-teal-200 ${focus}`}>
           <span>
-            {lesson && <span className="block text-xs font-bold text-teal-950">{count ? "Reprendre" : "Commencer"} · Leçon {next + 1}</span>}
+            {lesson && <span className="block text-sm font-bold text-inherit">{count ? "Reprendre" : "Commencer"} · Leçon {next + 1}</span>}
             {lesson?.title ?? "Voir mon bilan"}
           </span>
           <span aria-hidden="true" className="text-2xl">→</span>
         </button>
+        </GuideBubble>
       </section>
       <Link href="/academy/game" className={`mt-3 flex min-h-14 items-center justify-between gap-2 rounded-2xl border border-teal-800 bg-teal-950/60 px-4 py-2 text-teal-100 ${focus}`}>
         <span><strong className="block">Ma première partie avec Nox</strong>

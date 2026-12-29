@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import Link from "next/link";
 import { Chessboard } from "react-chessboard";
 
+import { bubbleKey } from "@/lib/academy/guide";
 import { academyBack } from "@/lib/mobile/back";
 import styles from "./Lesson.module.css";
 import { World } from "@/components/Nox/Universe";
@@ -27,6 +28,11 @@ export default function AcademyExperience({ scope, authenticated, firstMove }: {
   const [availability, setAvailability] = useState<Availability>("ready");
   const [selected, setSelected] = useState<string | null>(null);
   const [keyboardTarget, setKeyboardTarget] = useState("");
+  const quietKey = bubbleKey(scope);
+  const [quiet, setQuiet] = useState(false);
+  const [recent, setRecent] = useState<number | null>(null);
+  const [attempts, setAttempts] = useState(0);
+  const [declined, setDeclined] = useState(false);
   const [hint, setHint] = useState(false);
   const [feedback, setFeedback] = useState<"idle" | "select" | "illegal" | "other_legal" | "correct">("idle");
   const [resultFen, setResultFen] = useState<string | null>(null);
@@ -49,11 +55,14 @@ export default function AcademyExperience({ scope, authenticated, firstMove }: {
       try {
         if (storageKey) loaded = parseAcademyProgress(window.localStorage.getItem(storageKey));
       } catch { setStorageFailed(true); }
+      try {
+        if (quietKey) setQuiet(localStorage.getItem(quietKey) === "1");
+      } catch { /* The preference remains in this session. */ }
       setIndex(welcomeLesson(firstMove, loaded));
       setProgress(loaded);
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [storageKey, firstMove]);
+  }, [storageKey, firstMove, quietKey]);
 
   // Recheck visible lessons when a game starts or the session changes, even for an initially guest tab.
   // No live position, engine or advice is requested by this route.
@@ -115,14 +124,25 @@ export default function AcademyExperience({ scope, authenticated, firstMove }: {
     return styles;
   }, [lesson, selected, finishedStep, intro]);
 
+  function toggleQuiet(value: boolean) {
+    setQuiet(value);
+    if (!quietKey) return;
+    try {
+      if (value) localStorage.setItem(quietKey, "1");
+      else localStorage.removeItem(quietKey);
+    } catch { /* Keep the preference in memory when storage is disabled. */ }
+  }
+
   function attempt(from: string, to: string): boolean {
     if (!canPlay || !lesson || !progress) return false;
     const result = evaluateAcademyMove(lesson, from, to);
     setFeedback(result.kind);
     if (result.kind !== "correct") {
+      if (from !== to) setAttempts(n => Math.min(2, n + 1));
       setSelected(canSelectAcademyPiece(lesson, from) ? from : null);
       return false;
     }
+    setRecent(index);
     setResultFen(result.fen);
     setSelected(null);
     setHint(false);
@@ -165,6 +185,9 @@ export default function AcademyExperience({ scope, authenticated, firstMove }: {
       document.querySelector<HTMLElement>("main h1")?.focus({ preventScroll: true });
       window.scrollTo({ top: 0, behavior: "instant" });
     });
+    setAttempts(0);
+    setDeclined(false);
+    if (next !== null) setRecent(null);
     setIndex(next);
     setResultFen(null);
     setFeedback("idle");
@@ -191,7 +214,7 @@ export default function AcademyExperience({ scope, authenticated, firstMove }: {
   const total = ACADEMY_LESSONS.length;
   const count = progress.completedIds.length;
   const localMessage = storageKey && !storageFailed ? "Tes leçons sont mémorisées sur cet appareil." : "Cette progression reste dans ta session actuelle.";
-  if (index === null) return <World scope={scope}><AcademyPath progress={progress} localMessage={localMessage} onOpen={goTo} /></World>;
+  if (index === null) return <World scope={scope}><AcademyPath recent={recent} quiet={quiet} onQuiet={toggleQuiet} progress={progress} localMessage={localMessage} onOpen={goTo} /></World>;
   if (!lesson) return <main className="mx-auto max-w-lg space-y-5 px-4 py-8 text-white">
     <section className="rounded-3xl border border-indigo-800 bg-gradient-to-b from-indigo-950/70 to-gray-950 p-6 text-center">
       <div className="flex justify-center"><NoxAvatar size="hero" state="success" /></div>
@@ -205,6 +228,7 @@ export default function AcademyExperience({ scope, authenticated, firstMove }: {
     </section>
   </main>;
 
+  const offer = !quiet && !declined && !finishedStep && !hint && attempts >= 2;
   const next = followingLesson(progress, index);
   const task = !intro ? lesson.task
     : finishedStep ? "Bravo ! Un pas de e2 à e3."
@@ -234,7 +258,7 @@ export default function AcademyExperience({ scope, authenticated, firstMove }: {
         <h1 tabIndex={-1} className="text-xl font-black sm:text-2xl">{lesson.title}</h1>
         <p className="text-sm leading-6 text-gray-300">{lesson.rule}</p>
         <p className="text-base font-semibold leading-6 text-white" aria-live="polite">{task}</p>
-        <div ref={boardRef} className={styles.board + " mx-auto aspect-square w-full max-w-[min(60dvh,640px)] overflow-hidden rounded-2xl border border-gray-700 shadow-xl"} aria-label="Échiquier d’apprentissage">
+        <div ref={boardRef} tabIndex={-1} role="group" className={styles.board + " mx-auto aspect-square w-full max-w-[min(60dvh,640px)] overflow-hidden rounded-2xl border border-gray-700 shadow-xl"} aria-label="Échiquier d’apprentissage">
           <Chessboard
             options={{
               position: resultFen ?? lesson.fen,
@@ -257,7 +281,7 @@ export default function AcademyExperience({ scope, authenticated, firstMove }: {
         <p className="text-center text-sm text-slate-300">{finishedStep ? `Coup réussi · ${lesson.from} → ${lesson.to}` : intro ? "Tu peux aussi faire glisser le pion d’une case vers le haut." : "Touche une pièce puis une case, ou fais-la glisser."}</p>
       </section>
 
-      <aside className="min-w-0 space-y-3">
+      <aside className="guide-notes min-w-0 space-y-3">
         <section className="rounded-2xl border border-indigo-900 bg-gradient-to-br from-indigo-950 to-gray-900 p-4">
           <div className="flex items-start gap-3">
             <NoxAvatar size="compact" state={state} />
@@ -266,9 +290,22 @@ export default function AcademyExperience({ scope, authenticated, firstMove }: {
               <p role="status" aria-live="polite" className={"mt-1 text-base leading-6 " + (finishedStep ? "text-emerald-200" : "text-gray-100")}>{message}</p>
             </div>
           </div>
-          {!finishedStep && hint && <p className="mt-3 rounded-xl bg-indigo-950/60 p-3 text-sm leading-6 text-indigo-200">{lesson.hint}</p>}
+          {offer && <p role="status" className="nox-bubble mt-3 rounded-2xl rounded-tl-sm bg-slate-950 p-3 text-base font-semibold">
+            On prend notre temps. Tu veux un indice ou tu préfères essayer encore ?
+          </p>}
+          {!finishedStep && hint && <p role="status" className="mt-3 rounded-xl bg-indigo-950/60 p-3 text-sm leading-6 text-indigo-200">{lesson.hint}</p>}
           {finishedStep ? <button type="button" id="academy-next" onClick={() => goTo(next)} className={primary + " mt-4 w-full"}>{next === total ? "Voir mon bilan" : "Leçon suivante"}</button> :
-            <button type="button" onClick={() => { setHint(true); setSelected(lesson.from); }} disabled={hint} className={secondary + " mt-4 w-full disabled:opacity-60"}>{hint ? "Indice affiché" : "Un indice, Nox ?"}</button>}
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button type="button" onClick={() => { setHint(true); setSelected(lesson.from); }}
+                disabled={hint} className={(offer ? primary : secondary) + " flex-1 disabled:opacity-60"}>
+                {hint ? "Indice affiché" : offer ? "Un indice" : "Un indice, Nox ?"}
+              </button>
+              {offer && <button type="button" onClick={() => {
+                setDeclined(true);
+                boardRef.current?.focus({ preventScroll: true });
+                boardRef.current?.scrollIntoView({ block: "nearest" });
+              }} className={secondary + " flex-1"}>Je réessaie</button>}
+            </div>}
         </section>
 
         {!finishedStep && <details key={lesson.id} className="rounded-xl border border-gray-800 bg-gray-900">
