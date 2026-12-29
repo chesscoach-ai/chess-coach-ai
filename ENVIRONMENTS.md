@@ -29,7 +29,7 @@
 | `KNIGHTLY_PLUS_ENABLED` | visibilité fonctionnelle Plus | `false` | `false` | `false` |
 | `KNIGHTLY_CHECKOUT_ENABLED` | autorisation checkout | `false` | `false` | `false` |
 | `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `STRIPE_PRICE_ID_ANNUAL`, `STRIPE_WEBHOOK_SECRET` | Stripe futur | vides | vides | vides |
-| `ANALYSIS_PRICE_MONTHLY_CENTS`, `ANALYSIS_PRICE_ANNUAL_CENTS` | prix cible informatif | `200`, `1999` | `200`, `1999` | cible produit |
+| `ANALYSIS_PRICE_MONTHLY_CENTS`, `ANALYSIS_PRICE_ANNUAL_CENTS` | prix cible informatif | `399`, `3499` | `399`, `3499` | cible produit |
 | `ANALYSIS_PREVIEW_EMAILS` | comptes autorisés à tester l'analyse avant lancement | optionnel | liste contrôlée | vide |
 | `ANALYSIS_LIFETIME_EMAIL_HASHES` | droits historiques par empreinte | optionnel | optionnel | vide |
 | `ANALYSIS_DEV_UNLOCK` | déverrouillage local | `false` | interdit | `false` |

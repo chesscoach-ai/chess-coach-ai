@@ -66,7 +66,7 @@ règles du jeu.
 
 ## Pricing et disponibilité
 
-La cible produit est 2,00 € par mois et 19,99 € par an. Les prix Stripe actifs
+La cible produit est 3,99 € par mois et 34,99 € par an (voir [la décision Nox](NOX_BUSINESS.md)). Les prix Stripe actifs
 sont traités séparément. Tant que les deux Price IDs, leurs montants et les
 feature flags ne sont pas explicitement alignés, le checkout reste indisponible
 et aucun prix d'achat n'est présenté comme actif.
