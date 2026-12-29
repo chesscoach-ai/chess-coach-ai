@@ -838,3 +838,12 @@ summary {
 .launch-card:nth-child(2) { --tile:#8ecaff; }
 .launch-card:nth-child(3) { --tile:#ffb895; }
 .launch-card:nth-child(4) { --tile:#c0aaff; }
+
+@media (prefers-reduced-motion:no-preference) {
+  .nox-reaction { animation: nox-pop .35s ease-out; transform-origin: bottom left; }
+  @keyframes nox-pop {
+    from { transform:scale(.5) rotate(-12deg); }
+    65% { transform:scale(1.12) rotate(5deg); }
+    to { transform:scale(1); }
+  }
+}

@@ -10,6 +10,7 @@ import styles from "./Lesson.module.css";
 import { World } from "@/components/Nox/Universe";
 import AcademyPath from "./AcademyPath";
 import { followingLesson, welcomeLesson } from "@/lib/academy/path";
+import Reaction from "./Reaction";
 import NoxAvatar from "@/components/Nox/NoxAvatar";
 import { ACADEMY_LESSONS } from "@/lib/academy/curriculum";
 import { academyLegalTargets, canSelectAcademyPiece, evaluateAcademyMove } from "@/lib/academy/rules";
@@ -281,12 +282,17 @@ export default function AcademyExperience({ scope, authenticated, firstMove }: {
         <p className="text-center text-sm text-slate-300">{finishedStep ? `Coup réussi · ${lesson.from} → ${lesson.to}` : intro ? "Tu peux aussi faire glisser le pion d’une case vers le haut." : "Touche une pièce puis une case, ou fais-la glisser."}</p>
       </section>
 
-      <aside className="guide-notes min-w-0 space-y-3">
-        <section className="rounded-2xl border border-indigo-900 bg-gradient-to-br from-indigo-950 to-gray-900 p-4">
+      <World scope={scope}><aside className="guide-notes min-w-0 space-y-3">
+        <section className="world-panel rounded-3xl border p-4">
           <div className="flex items-start gap-3">
-            <NoxAvatar size="compact" state={state} />
+            <div className="relative shrink-0">
+              <NoxAvatar size="regular" state={state} showState={quiet} />
+              {!quiet && (finishedStep || hint || offer) && <Reaction mood={finishedStep ? "cheer" : "hint"} />}
+            </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold text-indigo-300">Nox</p>
+              <p className="world-light text-sm font-bold">
+                {quiet || finishedStep ? "Nox" : hint ? "Mon indice" : offer ? "Je suis là" : "Nox"}
+              </p>
               <p role="status" aria-live="polite" className={"mt-1 text-base leading-6 " + (finishedStep ? "text-emerald-200" : "text-gray-100")}>{message}</p>
             </div>
           </div>
@@ -323,7 +329,7 @@ export default function AcademyExperience({ scope, authenticated, firstMove }: {
         <button type="button" onClick={() => goTo(index)} className={secondary + " w-full"}>Recommencer la leçon</button>
         {index > 0 && <button type="button" onClick={() => goTo(index - 1)} className={secondary + " w-full"}>Revoir la leçon précédente</button>}
         <p className="text-sm text-gray-400">{localMessage}</p>
-      </aside>
+      </aside></World>
     </div>
   </main>;
 }

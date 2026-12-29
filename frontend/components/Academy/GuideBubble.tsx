@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import Link from "next/link";
 import { guideReply, type Intent } from "@/lib/academy/guide";
 import type { AcademyProgress } from "@/lib/academy/progress";
@@ -17,10 +17,13 @@ const choices = [
   ["learn", "Apprendre"], ["review", "Réviser"], ["play", "Jouer"],
 ] as const;
 
-export default function GuideBubble({ progress, recent, quiet, onQuiet, onOpen, children }: GuideProps & { children: ReactNode }) {
-  const [intent, setIntent] = useState<Intent | null>(null);
+export default function GuideBubble({ progress, recent, quiet, onQuiet, onOpen, children, intent, choose }: GuideProps & {
+  children: ReactNode;
+  intent: Intent | "hello" | null;
+  choose: (value: Intent | "hello" | null) => void;
+}) {
   const count = progress.completedIds.length;
-  const reply = intent && guideReply(progress, intent, recent);
+  const reply = intent && intent !== "hello" && guideReply(progress, intent, recent);
   const greeting = count === ACADEMY_LESSONS.length ? "Tous les exercices guidés sont cochés ! Envie de rejouer ?"
     : recent !== null ? "Beau coup ! On le refait ensemble ou tu veux découvrir la suite ?"
     : count ? "On reprend le chemin ou tu préfères revoir un coup ?" : "On commence ensemble ? Choisis ce que tu veux faire.";
@@ -29,19 +32,19 @@ export default function GuideBubble({ progress, recent, quiet, onQuiet, onOpen, 
   return <section aria-label="Conseils de Nox">
     <button type="button" className={`world-light flex min-h-11 w-full items-center justify-between rounded-xl text-sm font-bold ${focus}`}
       aria-expanded={!quiet} aria-controls="academy-guide"
-      onClick={() => { setIntent(null); onQuiet(!quiet); }}>
+      onClick={() => { choose(null); onQuiet(!quiet); }}>
       {quiet ? "Parler à Nox" : "Masquer les bulles de Nox"}
       <span aria-hidden="true" className="text-xl">{quiet ? "+" : "−"}</span>
     </button>
     <div id="academy-guide" hidden={quiet} className="nox-bubble relative mb-2 rounded-2xl rounded-tl-sm bg-[#090e24] p-3">
       <p role="status" aria-atomic="true" className="text-base font-semibold leading-snug text-white">
-        {reply ? reply.message : greeting}
+        {intent === "hello" ? "Un cœur pour toi aussi ! On fait équipe, à ton rythme." : reply ? reply.message : greeting}
       </p>
       <div role="group" aria-label="Je veux" className="mt-3 flex flex-wrap gap-2">
         {choices.map(([id, label]) => {
           if (id === "review" && !count) return null;
           return <button type="button" key={id} aria-pressed={intent === id}
-            onClick={() => setIntent(intent === id ? null : id)}
+            onClick={() => choose(intent === id ? null : id)}
             className={`world-emblem min-h-11 flex-1 rounded-xl bg-white/10 px-2 text-sm font-bold text-white ${focus}`}>
             {id === "learn" && count === ACADEMY_LESSONS.length ? "Bilan" : label}
           </button>;

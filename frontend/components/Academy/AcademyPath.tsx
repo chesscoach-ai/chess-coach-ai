@@ -1,3 +1,6 @@
+import { useState } from "react";
+import type { Intent } from "@/lib/academy/guide";
+import Reaction from "./Reaction";
 import GuideBubble, { type GuideProps } from "./GuideBubble";
 import Link from "next/link";
 import LessonTrack from "@/components/Academy/LessonTrack";
@@ -12,6 +15,7 @@ const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 
 export default function AcademyPath(props: Props) {
   const { progress, localMessage, onOpen } = props;
+  const [intent, choose] = useState<Intent | "hello" | null>(null);
   const next = nextAcademyLessonIndex(progress);
   const lesson = ACADEMY_LESSONS[next];
   const count = progress.completedIds.length;
@@ -26,14 +30,20 @@ export default function AcademyPath(props: Props) {
       </header>
       <section className="world-panel overflow-hidden rounded-[28px] border border-indigo-500/60 bg-linear-to-br from-[#32296a] via-[#201d50] to-[#11162e] p-4 pb-5">
         <div className="flex items-center gap-3">
-          <NoxStage compact />
+          {props.quiet ? <NoxStage compact /> :
+            <button type="button" aria-label="Faire un cœur à Nox" aria-pressed={intent === "hello"}
+              className={`relative shrink-0 rounded-3xl ${focus}`}
+              onClick={() => choose(intent === "hello" ? null : "hello")}>
+              <NoxStage compact />
+              <Reaction mood={intent ?? (props.recent !== null ? "cheer" : "hello")} />
+            </button>}
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-200">Académie Nox</p>
             <h1 tabIndex={-1} className="text-2xl font-black tracking-tight">Les premiers pas</h1>
             <div className="mt-3"><LessonTrack completed={progress.completedIds} /></div>
           </div>
         </div>
-        <GuideBubble {...props}>
+        <GuideBubble {...props} intent={intent} choose={choose}>
         <button id="academy-continue" onClick={() => onOpen(next)}
           className={`mt-2 flex min-h-16 shadow-[0_4px_0_#13877f] motion-safe:active:translate-y-0.5 active:shadow-none w-full items-center justify-between gap-2 rounded-2xl world-action bg-teal-300 px-4 py-2 text-left font-black text-slate-950 hover:bg-teal-200 ${focus}`}>
           <span>
