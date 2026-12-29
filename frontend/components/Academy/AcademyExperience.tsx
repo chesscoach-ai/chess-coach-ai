@@ -6,6 +6,7 @@ import { Chessboard } from "react-chessboard";
 
 import { academyBack } from "@/lib/mobile/back";
 import styles from "./Lesson.module.css";
+import { World } from "@/components/Nox/Universe";
 import AcademyPath from "./AcademyPath";
 import { followingLesson, welcomeLesson } from "@/lib/academy/path";
 import NoxAvatar from "@/components/Nox/NoxAvatar";
@@ -190,7 +191,7 @@ export default function AcademyExperience({ scope, authenticated, firstMove }: {
   const total = ACADEMY_LESSONS.length;
   const count = progress.completedIds.length;
   const localMessage = storageKey && !storageFailed ? "Tes leçons sont mémorisées sur cet appareil." : "Cette progression reste dans ta session actuelle.";
-  if (index === null) return <AcademyPath progress={progress} localMessage={localMessage} onOpen={goTo} />;
+  if (index === null) return <World scope={scope}><AcademyPath progress={progress} localMessage={localMessage} onOpen={goTo} /></World>;
   if (!lesson) return <main className="mx-auto max-w-lg space-y-5 px-4 py-8 text-white">
     <section className="rounded-3xl border border-indigo-800 bg-gradient-to-b from-indigo-950/70 to-gray-950 p-6 text-center">
       <div className="flex justify-center"><NoxAvatar size="hero" state="success" /></div>

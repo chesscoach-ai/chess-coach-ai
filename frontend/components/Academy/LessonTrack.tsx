@@ -5,7 +5,7 @@ export default function LessonTrack({ completed }: { completed: readonly string[
   return (
     <div className="flex gap-1" aria-hidden="true">
       {ACADEMY_LESSONS.map(({ id }) => (
-        <span key={id} className={`h-2 flex-1 rounded-full ${completed.includes(id) ? "bg-teal-300" : "bg-indigo-400/40"}`} />
+        <span key={id} className={`h-2 flex-1 rounded-full ${completed.includes(id) ? "world-step bg-teal-300" : "bg-indigo-400/40"}`} />
       ))}
     </div>
   );

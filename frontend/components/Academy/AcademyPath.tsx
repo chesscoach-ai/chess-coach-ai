@@ -19,14 +19,14 @@ export default function AcademyPath({ progress, localMessage, onOpen }: Props) {
   const count = progress.completedIds.length;
   const total = ACADEMY_LESSONS.length;
   return (
-    <main className="mx-auto max-w-xl px-3 pb-8 pt-2 sm:px-6 sm:pt-5">
+    <main className="world-path mx-auto max-w-xl px-3 pb-8 pt-2 sm:px-6 sm:pt-5">
       <header className="mb-2 flex items-center justify-between text-sm font-bold">
         <Link href="/?mode=progression" className={`inline-flex min-h-11 items-center gap-2 rounded-lg text-indigo-200 ${focus}`}>
           ← Progresser
         </Link>
         <span className="text-slate-300">{count}/{total} leçons terminées</span>
       </header>
-      <section className="overflow-hidden rounded-[28px] border border-indigo-500/60 bg-linear-to-br from-[#32296a] via-[#201d50] to-[#11162e] p-4 pb-5">
+      <section className="world-panel overflow-hidden rounded-[28px] border border-indigo-500/60 bg-linear-to-br from-[#32296a] via-[#201d50] to-[#11162e] p-4 pb-5">
         <div className="flex items-center gap-3">
           <NoxStage compact />
           <div className="min-w-0 flex-1">
@@ -36,7 +36,7 @@ export default function AcademyPath({ progress, localMessage, onOpen }: Props) {
           </div>
         </div>
         <button id="academy-continue" onClick={() => onOpen(next)}
-          className={`mt-2 flex min-h-16 shadow-[0_4px_0_#13877f] motion-safe:active:translate-y-0.5 active:shadow-none w-full items-center justify-between gap-2 rounded-2xl bg-teal-300 px-4 py-2 text-left font-black text-slate-950 hover:bg-teal-200 ${focus}`}>
+          className={`mt-2 flex min-h-16 shadow-[0_4px_0_#13877f] motion-safe:active:translate-y-0.5 active:shadow-none w-full items-center justify-between gap-2 rounded-2xl world-action bg-teal-300 px-4 py-2 text-left font-black text-slate-950 hover:bg-teal-200 ${focus}`}>
           <span>
             {lesson && <span className="block text-xs font-bold text-teal-950">{count ? "Reprendre" : "Commencer"} · Leçon {next + 1}</span>}
             {lesson?.title ?? "Voir mon bilan"}
@@ -64,7 +64,7 @@ export default function AcademyPath({ progress, localMessage, onOpen }: Props) {
                 const index = ACADEMY_LESSONS.findIndex(item => item.id === id);
                 const done = progress.completedIds.includes(id);
                 const current = next === index;
-                const colors = done ? "border-teal-200 bg-teal-300 text-teal-950 shadow-[0_5px_0_#13877f]"
+                const colors = done ? "border-teal-200 world-action bg-teal-300 text-teal-950 shadow-[0_5px_0_#13877f]"
                   : current ? "border-amber-100 bg-amber-300 text-amber-950 shadow-[0_5px_0_#bd6919] ring-4 ring-amber-400/25"
                   : "border-[#49567d] bg-[#283253] text-indigo-100 shadow-[0_5px_0_#141932]";
                 return (

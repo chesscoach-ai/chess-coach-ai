@@ -18,7 +18,7 @@ export default async function AccountMenu() {
 
   return (
     <div className="flex items-center gap-3">
-      <span className="text-sm text-gray-300">
+      <span className="hidden max-w-36 truncate text-sm text-gray-300 sm:block">
         {session.user.name ?? session.user.email}
       </span>
       <form
