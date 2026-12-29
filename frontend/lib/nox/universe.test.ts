@@ -22,3 +22,16 @@ describe("Mon Nox", () => {
     expect(["#000000","#757575","#767676","#ffffff"].map(ink)).toEqual(["#fff","#fff","#000","#000"]);
   });
 });
+
+it("keeps the existing palette when optional preferences are invalid", () => {
+  const look = { color: "#123456", crest: 2 };
+  for (const voice of ["constructor", "__proto__", ["calm"], null, 0]) {
+    expect(decodeUniverse(JSON.stringify({ ...look, voice, pin: "unknown" }))).toEqual(look);
+  }
+  for (const voice of ["calm", "friendly", "lively"]) {
+    for (const pin of ["sun", "drop"]) {
+      const chosen = { ...look, voice, pin };
+      expect(decodeUniverse(JSON.stringify(chosen))).toEqual(chosen);
+    }
+  }
+});

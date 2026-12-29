@@ -34,7 +34,7 @@ export default function AcademyPath(props: Props) {
             <button type="button" aria-label="Faire un cœur à Nox" aria-pressed={intent === "hello"}
               className={`relative shrink-0 rounded-3xl ${focus}`}
               onClick={() => choose(intent === "hello" ? null : "hello")}>
-              <NoxStage compact />
+              <NoxStage compact happy={intent === "hello"} />
               <Reaction mood={intent ?? (props.recent !== null ? "cheer" : "hello")} />
             </button>}
           <div className="min-w-0 flex-1">

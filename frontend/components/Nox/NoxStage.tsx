@@ -1,10 +1,11 @@
+import Charm from "./Charm";
 import { Crest } from "./Crest";
 import Image from "next/image";
 
 import { getNoxRankVisual } from "@/lib/nox/rankAssets";
 import type { NoxRankId } from "@/lib/nox/progressionTypes";
 
-export default function NoxStage({ compact = false, rank = "squire" }: { compact?: boolean; rank?: NoxRankId }) {
+export default function NoxStage({ compact = false, rank = "squire", happy = false }: { happy?: boolean; compact?: boolean; rank?: NoxRankId }) {
   return (
     <div aria-hidden="true" className={`pointer-events-none relative isolate shrink-0 ${compact ? "size-24" : "size-36 [@media(max-height:680px)]:size-24"}`}>
       <div className="absolute -inset-x-14 -inset-y-6 -z-10 bg-[radial-gradient(ellipse,var(--aura),transparent_68%)] opacity-40" />
@@ -15,6 +16,7 @@ export default function NoxStage({ compact = false, rank = "squire" }: { compact
         <path d="M151 22v12m-6-6h12M21 83v8m-4-4h8" stroke="#a7f3ff" strokeWidth="3" strokeLinecap="round"/>
       </svg>
       <Image src={getNoxRankVisual(rank).avatar} alt="" width={512} height={512} loading="eager" unoptimized className="world-character mx-auto h-[88%] w-[88%] object-contain" />
+      <Charm happy={happy} />
       <span className="world-emblem absolute bottom-[8%] right-[4%] grid size-[25%] place-items-center rounded-full border-2 border-white/80 bg-(--aura) p-[4%] text-(--ink) shadow-lg"><Crest /></span>
     </div>
   );

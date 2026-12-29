@@ -1,4 +1,6 @@
-import { type ReactNode } from "react";
+import { StyleContext } from "@/components/Nox/Crest";
+import { voices } from "@/lib/nox/universe";
+import { useContext, type ReactNode } from "react";
 import Link from "next/link";
 import { guideReply, type Intent } from "@/lib/academy/guide";
 import type { AcademyProgress } from "@/lib/academy/progress";
@@ -22,11 +24,12 @@ export default function GuideBubble({ progress, recent, quiet, onQuiet, onOpen, 
   intent: Intent | "hello" | null;
   choose: (value: Intent | "hello" | null) => void;
 }) {
+  const voice = voices[useContext(StyleContext).look.voice ?? "friendly"];
   const count = progress.completedIds.length;
   const reply = intent && intent !== "hello" && guideReply(progress, intent, recent);
   const greeting = count === ACADEMY_LESSONS.length ? "Tous les exercices guidés sont cochés ! Envie de rejouer ?"
     : recent !== null ? "Beau coup ! On le refait ensemble ou tu veux découvrir la suite ?"
-    : count ? "On reprend le chemin ou tu préfères revoir un coup ?" : "On commence ensemble ? Choisis ce que tu veux faire.";
+    : count ? "On reprend le chemin ou tu préfères revoir un coup ?" : voice.start;
   const action = "world-action mt-3 flex w-full min-h-12 items-center justify-center rounded-2xl px-3 py-2 font-black " + focus;
 
   return <section aria-label="Conseils de Nox">
@@ -38,7 +41,7 @@ export default function GuideBubble({ progress, recent, quiet, onQuiet, onOpen, 
     </button>
     <div id="academy-guide" hidden={quiet} className="nox-bubble relative mb-2 rounded-2xl rounded-tl-sm bg-[#090e24] p-3">
       <p role="status" aria-atomic="true" className="text-base font-semibold leading-snug text-white">
-        {intent === "hello" ? "Un cœur pour toi aussi ! On fait équipe, à ton rythme." : reply ? reply.message : greeting}
+        {intent === "hello" ? voice.heart : reply ? reply.message : greeting}
       </p>
       <div role="group" aria-label="Je veux" className="mt-3 flex flex-wrap gap-2">
         {choices.map(([id, label]) => {

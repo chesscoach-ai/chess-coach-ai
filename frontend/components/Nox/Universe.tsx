@@ -1,7 +1,8 @@
 "use client";
 
 import { useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { crests, decodeUniverse, ink, original, palettes, universeKey, type Universe } from "@/lib/nox/universe";
+import Charm from "./Charm";
+import { voices, crests, decodeUniverse, ink, original, palettes, universeKey, type Universe } from "@/lib/nox/universe";
 import NoxStage from "./NoxStage";
 import { Crest, StyleContext } from "./Crest";
 
@@ -89,7 +90,8 @@ export function Palette({ full = false }: { full?: boolean }) {
 
 export function Wardrobe() {
   const ref = useRef<HTMLDialogElement>(null);
-  const { choose, temporary } = useContext(StyleContext);
+  const { look, choose, temporary } = useContext(StyleContext);
+  const voice = look.voice ?? "friendly";
   const [greeting, setGreeting] = useState(0);
   return <>
     <button type="button" onClick={() => ref.current?.showModal()} aria-haspopup="dialog"
@@ -100,13 +102,28 @@ export function Wardrobe() {
       <div className="world-panel overflow-hidden px-4 py-4 text-center">
         <h2 id="wardrobe-title" className="text-2xl font-black">Mon Nox</h2>
         <button type="button" aria-label="Saluer Nox" className="rounded-full" onClick={() => setGreeting(greeting % 3 + 1)}>
-          <NoxStage key={greeting} />
+          <NoxStage key={greeting} happy={greeting % 2 === 1} />
         </button>
-        <p aria-live="polite" className="mb-4 font-bold">{["Touche-moi pour dire bonjour !", "Tope là !", "On joue ensemble ?", "À nous deux, les 64 cases !"][greeting]}</p>
+        <p aria-live="polite" className="mb-2 font-bold">{voices[voice].hello[greeting]}</p>
+        <div role="group" aria-label="Personnalité" className="mb-3 flex gap-1">
+          {(Object.keys(voices) as Array<keyof typeof voices>).map(id =>
+            <button type="button" key={id} aria-pressed={voice === id}
+              className="world-emblem min-h-11 flex-1 rounded-xl bg-white/10 text-sm font-bold"
+              onClick={() => { choose({ ...look, voice: id }); setGreeting(0); }}>{voices[id].label}</button>)}
+        </div>
+        <div role="group" aria-label="Broche" className="mb-4 flex gap-1">
+          {([[undefined, "Sans"], ["sun", "Soleil"], ["drop", "Goutte"]] as const).map(([pin, label]) =>
+            <button key={label} type="button" aria-pressed={pin === look.pin}
+              className="world-emblem flex min-h-11 flex-1 flex-col items-center justify-center rounded-xl bg-white/10 py-1 text-sm font-bold"
+              onClick={() => choose({ ...look, pin })}>
+              {pin ? <Charm happy={look.pin === pin} pin={pin} /> : <span aria-hidden="true" className="text-2xl">∅</span>}
+              {label}
+            </button>)}
+        </div>
         <Palette full />
         {!temporary && <p className="mt-4 text-xs text-slate-300">Tes choix sont enregistrés sur cet appareil.</p>}
         <button type="button" onClick={() => ref.current?.close()} className="world-action mt-4 min-h-12 w-full rounded-2xl font-black">Terminé</button>
-        <button type="button" onClick={() => choose(original)} className="mt-2 min-h-11 text-sm font-bold underline">Revenir au style initial</button>
+        <button type="button" onClick={() => { choose(original); setGreeting(0); }} className="mt-2 min-h-11 text-sm font-bold underline">Revenir au style initial</button>
       </div>
     </dialog>
   </>;
