@@ -1,0 +1,53 @@
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  max-height: none;
+  background: #080e20;
+  color: white;
+  border: none;
+  border-radius: 24px;
+  margin: 0;
+  padding: 10px;
+}
+.stage:modal {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  border-radius: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right))
+    max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  background: radial-gradient(ellipse at top,var(--mist,#192342),#080e20 76%);
+}
+:global(body):has(.stage:modal) { overflow: hidden; }
+.stage::backdrop { background:#080e20; }
+.stage button:focus-visible { outline: 3px solid white; outline-offset: 2px; }
+.inner {
+  --side: min(100%, max(230px, calc(100dvh - 255px - env(safe-area-inset-top) - env(safe-area-inset-bottom))), 760px);
+  width: min(100%, 760px);
+  margin: auto;
+}
+.content { display: grid; gap: 12px; margin: 8px auto; }
+.content > :first-child { width:var(--side); margin:auto; min-width:0; }
+.content > :first-child > section { max-width:none; }
+.content :global(.board-touch-hint) { display:none; }
+.notice { max-width: 480px; margin:auto; }
+@media (min-aspect-ratio: 6/5) and (min-width: 560px) {
+  .stage:modal .inner {
+    --board: min(65vw, calc(100dvh - 110px - env(safe-area-inset-bottom) - env(safe-area-inset-top)), 760px);
+    display:grid;
+    grid-template-columns: var(--board) minmax(0, 360px);
+    grid-template-rows: auto auto 1fr;
+    column-gap:clamp(12px,3vw,36px);
+    width: min(100%, calc(var(--board) + 398px));
+  }
+  .stage:modal .content { display:contents; }
+  .stage:modal .content > :first-child { grid-column:1; grid-row:1/4; width:100%; margin:0; max-width:none; }
+  .stage:modal .content > aside { grid-column:2; position:static; margin:12px 0; }
+  .stage:modal header, .stage:modal .notice { grid-column:2; margin:0; }
+}
+
+/* Keep the corner touch targets intact even on short landscape boards. */
+.stage :global(.chess-board-live) { border-radius: 5px; }

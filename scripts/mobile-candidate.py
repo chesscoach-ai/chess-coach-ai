@@ -33,5 +33,5 @@ def check(name):
 
 
 with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-    results = list(pool.map(check, ["universe-smoke", "android-touch", "web-rc", "web-tabs", "guide-smoke"]))
+    results = list(pool.map(check, ["universe-smoke", "android-touch", "web-rc", "web-tabs", "guide-smoke", "match-smoke"]))
 sys.exit(int(any(results)))

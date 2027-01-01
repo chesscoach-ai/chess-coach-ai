@@ -2,12 +2,14 @@
 
 import Picto, { type SymbolName } from "@/components/Layout/Picto";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Chess } from "chess.js";
 
 import ChessBoard from "@/components/ChessBoard";
-import AiOpponentPanel from "@/components/AI/AiOpponentPanel";
+import { expandGame } from "./fullscreen";
+import MatchStage from "./MatchStage";
+import DuelSetup from "./DuelSetup";
 import type { CurrentUser } from "@/components/Layout/ProductWorkspace";
 import OnlineLobby from "@/components/Multiplayer/OnlineLobby";
 import OnlineMatch from "@/components/Multiplayer/OnlineMatch";
@@ -59,12 +61,13 @@ export default function MultiplayerWorkspace({
   );
 
   function selectKind(nextKind: MultiplayerKind): void {
+    if (nextKind === "local") expandGame();
     onKindChange(nextKind);
   }
 
   return (
     <div id="multiplayer-workspace" className="scroll-mt-20 space-y-4 sm:space-y-6">
-      {(currentUser || (kind !== "launcher" && kind !== "community")) && <MultiplayerProfileBar
+      {(currentUser || (kind === "online" || kind === "friend")) && <MultiplayerProfileBar
         currentUser={currentUser}
         onOpenCommunity={() => selectKind("community")}
       />}
@@ -120,11 +123,11 @@ export default function MultiplayerWorkspace({
       ) : kind === "ai" ? (
         <div className="space-y-4">
           <ModeHeader
-            title="Défier une IA"
-            description="Choisis son niveau et son style avant le duel"
+            title="Contre l’ordinateur"
+            description="Règle ton duel avant de jouer"
             onBack={() => selectKind("launcher")}
           />
-          <AiMatch onAnalyze={onAnalyzePgn} />
+          <BoardMatch key="ai" computer onAnalyze={onAnalyzePgn} />
         </div>
       ) : (
         <div className="space-y-4">
@@ -133,7 +136,7 @@ export default function MultiplayerWorkspace({
             description="À deux, aucun classement"
             onBack={() => selectKind("launcher")}
           />
-          <LocalMatch onAnalyze={onAnalyzePgn} />
+          <BoardMatch key="local" onAnalyze={onAnalyzePgn} />
         </div>
       )}
 
@@ -142,87 +145,65 @@ export default function MultiplayerWorkspace({
   );
 }
 
-function AiMatch({ onAnalyze }: { onAnalyze: (pgn: string, side?: "white" | "black") => void }) {
+function BoardMatch({ computer = false, onAnalyze }: {
+  computer?: boolean;
+  onAnalyze: (pgn: string, side?: "white" | "black") => void;
+}) {
   const game = useChessGame();
-  const opponent = useAiOpponent(game, true);
-  const position = useMemo(() => new Chess(game.fen), [game.fen]);
+  const opponent = useAiOpponent(game, false, "beginner");
+  const [confirm, setConfirm] = useState(false);
+  const position = useMemo(() => {
+    const board = new Chess();
+    if (game.moves.length) board.loadPgn(game.pgn);
+    return board;
+  }, [game.pgn, game.moves.length]);
   const result = getLocalGameResult(position);
   useBetaGameEvents(game.moves.length, result);
-  const persona = getAiPersona(opponent.personaId);
-  const level = getAiLevel(opponent.levelId);
-  const playerTurn =
-    (position.turn() === "w" ? "white" : "black") === opponent.playerColor;
+  if (computer && !opponent.enabled) return <DuelSetup opponent={opponent} />;
 
-  return (
-    <div className="space-y-5">
-      <AiOpponentPanel opponent={opponent} context="competitive" />
+  const side = position.turn() === "w" ? "white" : "black";
+  const color = opponent.playerColor === "white" ? "Blancs" : "Noirs";
+  const status = result ?? (computer
+    ? opponent.error ? "Ordinateur en pause" : side === opponent.playerColor ? "À toi de jouer" : "L’ordinateur réfléchit…"
+    : side === "white" ? "Aux Blancs de jouer" : "Aux Noirs de jouer");
+  const title = computer ? `${getAiPersona(opponent.personaId).name} · ${getAiLevel(opponent.levelId).label}` : "Partie à deux";
+  const message = result ? "Partie terminée ! On la regarde ensemble ?"
+    : computer ? `Tu joues les ${color}. Je te retrouve après la partie !` : "À vous deux ! Touchez une pièce puis sa destination.";
+  function restart() {
+    setConfirm(false);
+    if (computer) opponent.startNewGame();
+    else game.reset();
+  }
 
-      <section className="grid items-start justify-center gap-6 xl:grid-cols-[minmax(620px,760px)_minmax(320px,380px)]">
-        <div className="min-w-0">
-          <ChessBoard
-            game={game}
-            mode="competitive"
-            playerColor={opponent.playerColor}
-            interactionDisabled={!opponent.enabled || opponent.isThinking}
-          />
-        </div>
-
-        <aside className="space-y-4 xl:sticky xl:top-24">
-          <section className="rounded-2xl border border-gray-800 bg-gray-900 p-5 shadow-lg">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gray-500">
-              Partie contre l’IA
-            </p>
-            <h2 className="mt-1 text-xl font-bold text-white">
-              {persona.name}
-            </h2>
-            <p className="mt-1 text-sm text-gray-400">
-              {persona.subtitle} · environ {level.estimatedElo} Elo
-            </p>
-
-            <div className="mt-5 space-y-2">
-              <LocalPlayerRow
-                name={`Toi · ${opponent.playerColor === "white" ? "Blancs" : "Noirs"}`}
-                active={!result && playerTurn && !opponent.isThinking}
-              />
-              <LocalPlayerRow
-                name={`${persona.name} · ${opponent.playerColor === "white" ? "Noirs" : "Blancs"}`}
-                active={!result && !playerTurn}
-              />
-            </div>
-
-            <div className="mt-4 rounded-xl border border-gray-800 bg-gray-950/50 p-3">
-              <p className="text-sm font-semibold text-gray-200">
-                {result ??
-                  (!opponent.enabled
-                    ? "Duel interrompu"
-                    : opponent.isThinking
-                    ? "L’adversaire réfléchit…"
-                    : playerTurn
-                      ? "À toi de jouer"
-                      : "Au tour de l’adversaire")}
-              </p>
-              <p className="mt-1 text-xs text-gray-500">
-                {game.moves.length} demi-coup
-                {game.moves.length > 1 ? "s" : ""} joué
-                {game.moves.length > 1 ? "s" : ""}
-              </p>
-            </div>
-          </section>
-
-          <section className="rounded-2xl border border-violet-900/50 bg-violet-950/20 p-4">
-            <p className="text-sm font-semibold text-violet-200">
-              Assistance masquée
-            </p>
-            <p className="mt-1 text-xs leading-5 text-gray-400">
-              Le moteur calcule uniquement les coups de l’adversaire. Il ne
-              révèle ni évaluation, ni flèche, ni suggestion pendant ce duel.
-            </p>
-          </section>
-          {result && <FinishedLocalGame onAnalyze={() => onAnalyze(game.pgn, opponent.playerColor)} onRematch={game.reset} />}
-        </aside>
-      </section>
+  return <MatchStage title={title} status={status} message={message}>
+    <div>
+      <ChessBoard game={game} mode="competitive" presentationOnly
+        playerColor={computer ? opponent.playerColor : null}
+        interactionDisabled={!!result || confirm || (computer && opponent.isThinking)} />
     </div>
-  );
+    <aside className="space-y-2">
+      {opponent.error && !result && <div role="alert" className="rounded-2xl bg-red-950 p-3">
+        <p>{opponent.error}</p>
+        <button type="button" className="min-h-11 font-bold underline" onClick={opponent.retry}>Réessayer</button>
+      </div>}
+      <div className="flex flex-wrap items-center justify-between gap-1 text-sm font-bold">
+        <span>{computer ? "Toi · " + color : "Sans classement"}{game.moves.length > 0 && " · Dernier coup " + game.moves.at(-1)}</span>
+        {!result && !confirm && <button type="button" className="min-h-11 rounded-xl bg-white/10 px-3" onClick={() => setConfirm(true)}>
+          {computer ? "Changer les réglages" : "Nouvelle partie"}
+        </button>}
+      </div>
+      {confirm && !result && <div className="world-panel rounded-2xl border p-3">
+        <p>Arrêter cette partie ? Les coups seront perdus.</p>
+        <button type="button" className="min-h-11 px-2 font-bold" onClick={() => setConfirm(false)}>Continuer</button>
+        <button type="button" className="min-h-11 px-2 text-rose-200" onClick={() => {
+          if (computer) { opponent.stop(); setConfirm(false); game.reset(); }
+          else restart();
+        }}>Arrêter</button>
+      </div>}
+      {result && <FinishedLocalGame onAnalyze={() => onAnalyze(game.pgn, computer ? opponent.playerColor : undefined)} onRematch={restart} />}
+      {result && computer && <button type="button" className="min-h-11 w-full" onClick={opponent.stop}>Changer les réglages</button>}
+    </aside>
+  </MatchStage>;
 }
 
 export function PlayLauncher({
@@ -387,84 +368,15 @@ function FairPlayNotice() {
         </span>
       </summary>
       <p className="border-t border-violet-900/40 px-4 py-3 text-sm leading-6 text-gray-400">
-        Les évaluations, les suggestions et Nox sont entièrement
-        désactivés pendant la partie. L’analyse sera proposée seulement après
+        Nox ne donne ni évaluation ni suggestion pendant la partie. L’analyse sera proposée seulement après
         le résultat.
       </p>
     </details>
   );
 }
 
-function LocalMatch({ onAnalyze }: { onAnalyze: (pgn: string) => void }) {
-  const game = useChessGame();
-  const position = useMemo(() => new Chess(game.fen), [game.fen]);
-  const whiteToMove = position.turn() === "w";
-  const result = getLocalGameResult(position);
-  useBetaGameEvents(game.moves.length, result);
-
-  return (
-    <section className="grid items-start justify-center gap-6 xl:grid-cols-[minmax(620px,760px)_minmax(320px,380px)]">
-      <div className="min-w-0">
-        <ChessBoard game={game} mode="competitive" />
-      </div>
-
-      <aside className="space-y-4 xl:sticky xl:top-24">
-        <section className="rounded-2xl border border-gray-800 bg-gray-900 p-5 shadow-lg">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gray-500">
-            Partie locale
-          </p>
-          <h2 className="mt-1 text-xl font-bold text-white">
-            Deux joueurs, un échiquier
-          </h2>
-
-          <div className="mt-5 space-y-2">
-            <LocalPlayerRow
-              name="Joueur avec les Blancs"
-              active={!result && whiteToMove}
-            />
-            <LocalPlayerRow
-              name="Joueur avec les Noirs"
-              active={!result && !whiteToMove}
-            />
-          </div>
-
-          <div className="mt-4 rounded-xl border border-gray-800 bg-gray-950/50 p-3">
-            <p className="text-sm font-semibold text-gray-200">
-              {result ?? `${whiteToMove ? "Aux Blancs" : "Aux Noirs"} de jouer`}
-            </p>
-            <p className="mt-1 text-xs text-gray-500">
-              {game.moves.length} demi-coup
-              {game.moves.length > 1 ? "s" : ""} joué
-              {game.moves.length > 1 ? "s" : ""}
-            </p>
-          </div>
-
-          {!result && (
-            <button
-              type="button"
-              onClick={game.reset}
-              className="mt-4 w-full rounded-xl border border-gray-700 px-4 py-2.5 text-sm font-semibold text-gray-200 transition hover:bg-gray-800"
-            >
-              Nouvelle partie locale
-            </button>
-          )}
-          {result && <FinishedLocalGame onAnalyze={() => onAnalyze(game.pgn)} onRematch={game.reset} />}
-        </section>
-
-        <section className="rounded-2xl border border-gray-800 bg-gray-900/60 p-5">
-          <h2 className="font-bold text-white">Partie non classée</h2>
-          <p className="mt-2 text-sm leading-6 text-gray-400">
-            Ce mode fonctionne sur un seul écran. Il n’affecte pas le
-            classement Elo et ne nécessite pas de compte.
-          </p>
-        </section>
-      </aside>
-    </section>
-  );
-}
-
 function FinishedLocalGame({ onAnalyze, onRematch }: { onAnalyze: () => void; onRematch: () => void }) {
-  return <section className="mt-4 rounded-xl border border-violet-700/80 bg-violet-950/35 p-4"><p className="text-xs font-black uppercase tracking-[0.14em] text-violet-300">Partie terminée</p><p className="mt-1 text-sm leading-6 text-gray-200">Nox peut t’expliquer le tournant de la partie et ce qu’il faut retenir.</p><button type="button" onClick={onAnalyze} className="mt-3 min-h-11 w-full rounded-xl bg-violet-600 px-4 text-sm font-black text-white hover:bg-violet-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300">Analyser avec Nox</button><button type="button" onClick={onRematch} className="mt-2 min-h-10 w-full rounded-lg px-3 text-xs font-bold text-gray-400 hover:bg-gray-800 hover:text-white">Rejouer sans analyser</button></section>;
+  return <section className="mt-4 rounded-xl border border-violet-700/80 bg-violet-950/35 p-4"><p className="text-xs font-black uppercase tracking-[0.14em] text-violet-300">Partie terminée</p><p className="mt-1 text-sm leading-6 text-gray-200">Retrouve les coups joués dans la revue.</p><button type="button" onClick={onAnalyze} className="mt-3 min-h-11 w-full rounded-xl bg-violet-600 px-4 text-sm font-black text-white hover:bg-violet-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300">Analyser avec Nox</button><button type="button" onClick={onRematch} className="mt-2 min-h-10 w-full rounded-lg px-3 text-xs font-bold text-gray-400 hover:bg-gray-800 hover:text-white">Rejouer sans analyser</button></section>;
 }
 
 function useBetaGameEvents(moveCount: number, result: string | null) {
@@ -477,40 +389,11 @@ function useBetaGameEvents(moveCount: number, result: string | null) {
   }, [moveCount, result]);
 }
 
-function LocalPlayerRow({
-  name,
-  active,
-}: {
-  name: string;
-  active: boolean;
-}) {
-  return (
-    <div
-      className={[
-        "flex items-center justify-between rounded-xl border p-3",
-        active
-          ? "border-blue-700 bg-blue-950/30"
-          : "border-gray-800 bg-gray-950/50",
-      ].join(" ")}
-    >
-      <div>
-        <p className="text-sm font-semibold text-gray-100">{name}</p>
-        <p className="mt-0.5 text-xs text-gray-500">Sans classement Elo</p>
-      </div>
-      {active && (
-        <span className="rounded-full bg-blue-500/15 px-2.5 py-1 text-xs font-semibold text-blue-300">
-          À jouer
-        </span>
-      )}
-    </div>
-  );
-}
-
 function getLocalGameResult(game: Chess): string | null {
   if (game.isCheckmate()) {
     return game.turn() === "w"
-      ? "Les Noirs ont maté sauvagement le roi blanc"
-      : "Les Blancs ont maté sauvagement le roi noir";
+      ? "Échec et mat · Victoire des Noirs"
+      : "Échec et mat · Victoire des Blancs";
   }
   if (game.isStalemate()) return "Partie nulle par pat";
   if (game.isThreefoldRepetition()) return "Partie nulle par répétition";

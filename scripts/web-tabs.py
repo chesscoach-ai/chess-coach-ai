@@ -62,6 +62,7 @@ with sync_playwright() as pw:
         if mobile:
             nav.get_by_role("button", name="Jouer", exact=True).tap()
             page.get_by_role("button", name="Jouer contre l’ordinateur", exact=False).tap()
+            page.get_by_role("button", name="Lancer la partie").tap()
             page.locator("[data-square]:visible").first.wait_for()
             page.wait_for_timeout(650)
             check_board(page)

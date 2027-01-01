@@ -1,7 +1,7 @@
 export const academyBack = "nox:academy-back";
 
 export function androidBack(canGoBack: boolean, page: Document, minimize: () => void) {
-  const dialog = page.querySelector<HTMLDialogElement>("dialog[open]");
+  const dialog = page.querySelector<HTMLDialogElement>("dialog[open]:not([data-inline])");
   if (dialog) {
     // Match Escape even on WebViews without requestClose().
     if (typeof dialog.requestClose === "function") dialog.requestClose();

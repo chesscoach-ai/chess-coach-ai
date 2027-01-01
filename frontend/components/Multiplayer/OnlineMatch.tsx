@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
+import MatchStage, { MatchNotice } from "./MatchStage";
 import type { CSSProperties } from "react";
 import { Chess, type Square } from "chess.js";
 import { Chessboard } from "react-chessboard";
@@ -215,13 +216,8 @@ export default function OnlineMatch({
   const topCapturer = game.youAre === "white" ? "black" : "white";
   const bottomCapturer = game.youAre;
 
-  return (
-    <section className="space-y-5">
-      {game.status === "waiting" && (
-        <WaitingRoom game={game} onLeave={onLeave} />
-      )}
-
-      <div className="grid items-start justify-center gap-6 xl:grid-cols-[minmax(620px,760px)_minmax(320px,380px)]">
+  const match = (
+    <>
         <div className="w-full max-w-[min(760px,78vh)] space-y-3">
           <CapturedRow capturer={topCapturer} pieces={captured[topCapturer]} align="start" />
           <div className="board-presentation">
@@ -260,6 +256,7 @@ export default function OnlineMatch({
         </div>
 
         <aside className="space-y-4 xl:sticky xl:top-24">
+          {game.status === "active" && <MatchNotice message="Bonne partie ! Je reste discret jusqu’à la fin." />}
           <OnlineMatchCard game={game} />
 
           {error && (
@@ -414,9 +411,21 @@ export default function OnlineMatch({
             )}
           </div>
         </aside>
-      </div>
-    </section>
+    </>
   );
+  if (game.status === "active") {
+    return <MatchStage key={game.id} title="Partie en ligne"
+      status={<span className="flex flex-wrap items-center gap-2">
+        {game.youAre === game.turn ? "Ton tour" : "Adversaire"}
+        <span aria-live="off"><ChessClock game={game} color={game.turn} active /></span>
+      </span>}>
+      {match}
+    </MatchStage>;
+  }
+  return <section className="space-y-5">
+    {game.status === "waiting" && <WaitingRoom game={game} onLeave={onLeave} />}
+    <div className="grid items-start justify-center gap-6 xl:grid-cols-[minmax(620px,760px)_minmax(320px,380px)]">{match}</div>
+  </section>;
 }
 
 function WaitingRoom({
