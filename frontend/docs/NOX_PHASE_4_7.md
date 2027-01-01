@@ -6,7 +6,9 @@ Cette branche poursuit #26. Aucun accès externe, déploiement, service mail, pa
 
 Depuis frontend, construire avec les paramètres locaux de NOX_PREVIEW.md, sans fichier .env ni fournisseur externe. Avec Python, Playwright et Chromium disponibles, revenir à la racine et lancer `python scripts/invitation-smoke.py`. Le script réserve le port 3028 pendant le test, indique le dossier temporaire des captures et arrête le serveur. Il ne modifie aucun paramètre permanent.
 
-## Contrat et limites
+## Contrat et limites de la version 4.7
+
+Depuis [4.8](NOX_PHASE_4_8.md), la configuration absente bloque la bêta. Les indications ci-dessous décrivent uniquement la version précédente.
 
 - La variable serveur NOX_BETA_INVITES absente conserve le mode actuel sans restriction applicative. **La supprimer ouvrirait l’accès.** Une valeur vide ou mal formée bloque les requêtes. En environnement externe, imposer la présence de cette variable au démarrage et vérifier le refus anonyme avant toute ouverture réseau.
 - La valeur contient des couples empreinte SHA-256 hexadécimale minuscule et expiration Unix en secondes, séparées par un deux-points. Séparer les couples par des virgules. Le test utilise des codes aléatoires de 32 octets encodés en base64url sans remplissage. Aucun e-mail requis.

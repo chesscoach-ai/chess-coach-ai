@@ -11,10 +11,12 @@ import preview
 class LocalPreview(unittest.TestCase):
     def test_isolated_environment(self):
         with patch.dict(os.environ, {"OPENAI_API_KEY": "test", "STRIPE_SECRET_KEY": "test",
-                                     "DATABASE_URL": "test", "AUTH_SECRET": "test", "NODE_OPTIONS": "test"}):
+                                     "DATABASE_URL": "test", "NOX_BETA_INVITES": "test", "AUTH_SECRET": "test", "NODE_OPTIONS": "test"}):
             env = preview.environment()
         self.assertTrue({"OPENAI_API_KEY", "STRIPE_SECRET_KEY", "NODE_OPTIONS"}.isdisjoint(env))
         self.assertEqual(env["DATABASE_URL"], "")
+        self.assertEqual(env["NOX_LOCAL_PREVIEW"], "loopback")
+        self.assertNotIn("NOX_BETA_INVITES", env)
         self.assertEqual(env["NOX_AI_ENABLED"], "false")
         self.assertEqual(env["KNIGHTLY_CHECKOUT_ENABLED"], "false")
         self.assertNotEqual(env["AUTH_SECRET"], "test")

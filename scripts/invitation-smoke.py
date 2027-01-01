@@ -14,6 +14,7 @@ import preview
 preview.PORT = 3028
 base = f"http://localhost:{preview.PORT}"
 env = preview.environment()
+env.pop("NOX_LOCAL_PREVIEW", None)
 env["ANALYSIS_DEV_UNLOCK"] = "false"
 active, expired = (secrets.token_urlsafe(32) for _ in range(2))
 env["NOX_BETA_INVITES"] = ",".join(
