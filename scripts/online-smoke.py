@@ -103,6 +103,10 @@ with sync_playwright() as pw:
     black.get_by_role("button", name="Accepter", exact=True).tap()
     for p in (white, black):
         expect(p.locator("dialog:modal")).to_have_count(0)
+        bubble = p.locator('[data-reaction="draw"]')
+        expect(bubble).to_contain_text("Partie nulle")
+        bubble.scroll_into_view_if_needed()
+        p.screenshot(path=out / ("draw-white.png" if p == white else "draw-black.png"))
         assert p.request.get(base + "/api/academy/access").status == 200
     assert not errors, errors
     print("draw and restored access OK")

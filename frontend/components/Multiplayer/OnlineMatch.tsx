@@ -1,5 +1,7 @@
 "use client";
 
+import ResultBubble from "./ResultBubble";
+
 import {
   useEffect,
   useMemo,
@@ -334,11 +336,7 @@ export default function OnlineMatch({
           )}
 
           {game.status === "finished" && (
-            <section className="rounded-2xl border border-violet-800/70 bg-gradient-to-br from-violet-950/45 to-gray-900 p-4" aria-labelledby="finished-game-title">
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-violet-300">Partie terminée</p>
-              <h2 id="finished-game-title" className="mt-1 text-lg font-black text-white">Nox est prêt à la revoir avec toi</h2>
-              <p className="mt-1 text-sm leading-5 text-gray-300">Découvre ton meilleur moment, l’erreur la plus utile et ce que nous pouvons travailler ensuite.</p>
-            </section>
+            <ResultBubble result={game.result} side={game.youAre} hasMoves={game.moves.length > 0} />
           )}
 
           {game.status === "active" && (

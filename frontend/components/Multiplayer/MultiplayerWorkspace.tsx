@@ -1,5 +1,7 @@
 "use client";
 
+import ResultBubble from "./ResultBubble";
+
 import Picto, { type SymbolName } from "@/components/Layout/Picto";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -167,7 +169,7 @@ function BoardMatch({ computer = false, onAnalyze }: {
     ? opponent.error ? "Ordinateur en pause" : side === opponent.playerColor ? "À toi de jouer" : "L’ordinateur réfléchit…"
     : side === "white" ? "Aux Blancs de jouer" : "Aux Noirs de jouer");
   const title = computer ? `${getAiPersona(opponent.personaId).name} · ${getAiLevel(opponent.levelId).label}` : "Partie à deux";
-  const message = result ? "Partie terminée ! On la regarde ensemble ?"
+  const message = result ? undefined
     : computer ? `Tu joues les ${color}. Je te retrouve après la partie !` : "À vous deux ! Touchez une pièce puis sa destination.";
   function restart() {
     setConfirm(false);
@@ -200,6 +202,10 @@ function BoardMatch({ computer = false, onAnalyze }: {
           else restart();
         }}>Arrêter</button>
       </div>}
+      {result && <ResultBubble
+        result={position.isCheckmate() ? (side === "white" ? "0-1" : "1-0") : "1/2-1/2"}
+        side={computer ? opponent.playerColor : undefined}
+      />}
       {result && <FinishedLocalGame onAnalyze={() => onAnalyze(game.pgn, computer ? opponent.playerColor : undefined)} onRematch={restart} />}
       {result && computer && <button type="button" className="min-h-11 w-full" onClick={opponent.stop}>Changer les réglages</button>}
     </aside>
@@ -376,7 +382,16 @@ function FairPlayNotice() {
 }
 
 function FinishedLocalGame({ onAnalyze, onRematch }: { onAnalyze: () => void; onRematch: () => void }) {
-  return <section className="mt-4 rounded-xl border border-violet-700/80 bg-violet-950/35 p-4"><p className="text-xs font-black uppercase tracking-[0.14em] text-violet-300">Partie terminée</p><p className="mt-1 text-sm leading-6 text-gray-200">Retrouve les coups joués dans la revue.</p><button type="button" onClick={onAnalyze} className="mt-3 min-h-11 w-full rounded-xl bg-violet-600 px-4 text-sm font-black text-white hover:bg-violet-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300">Analyser avec Nox</button><button type="button" onClick={onRematch} className="mt-2 min-h-10 w-full rounded-lg px-3 text-xs font-bold text-gray-400 hover:bg-gray-800 hover:text-white">Rejouer sans analyser</button></section>;
+  return (
+    <div className="space-y-1">
+      <button type="button" onClick={onAnalyze} className="min-h-11 w-full rounded-xl bg-violet-600 px-4 text-sm font-black text-white hover:bg-violet-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300">
+        Analyser avec Nox
+      </button>
+      <button type="button" onClick={onRematch} className="min-h-11 w-full rounded-xl bg-white/5 px-3 text-sm font-bold text-gray-200 hover:bg-gray-800">
+        Rejouer sans analyser
+      </button>
+    </div>
+  );
 }
 
 function useBetaGameEvents(moveCount: number, result: string | null) {
