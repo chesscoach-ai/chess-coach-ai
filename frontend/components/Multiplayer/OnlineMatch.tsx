@@ -1,11 +1,14 @@
 "use client";
 
+import ResultBubble from "./ResultBubble";
+
 import {
   useEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
+import MatchStage, { MatchNotice } from "./MatchStage";
 import type { CSSProperties } from "react";
 import { Chess, type Square } from "chess.js";
 import { Chessboard } from "react-chessboard";
@@ -215,13 +218,8 @@ export default function OnlineMatch({
   const topCapturer = game.youAre === "white" ? "black" : "white";
   const bottomCapturer = game.youAre;
 
-  return (
-    <section className="space-y-5">
-      {game.status === "waiting" && (
-        <WaitingRoom game={game} onLeave={onLeave} />
-      )}
-
-      <div className="grid items-start justify-center gap-6 xl:grid-cols-[minmax(620px,760px)_minmax(320px,380px)]">
+  const match = (
+    <>
         <div className="w-full max-w-[min(760px,78vh)] space-y-3">
           <CapturedRow capturer={topCapturer} pieces={captured[topCapturer]} align="start" />
           <div className="board-presentation">
@@ -260,7 +258,7 @@ export default function OnlineMatch({
         </div>
 
         <aside className="space-y-4 xl:sticky xl:top-24">
-          <OnlineMatchCard game={game} />
+          {game.status !== "active" && <OnlineMatchCard game={game} />}
 
           {error && (
             <p
@@ -282,10 +280,9 @@ export default function OnlineMatch({
                   Ton adversaire propose la nulle
                 </p>
                 <p className="mt-1 text-sm text-amber-200/70">
-                  Accepter termine la partie sans vainqueur. Tu peux aussi
-                  refuser et continuer le duel.
+                  Accepter termine la partie sans vainqueur.
                 </p>
-                <div className="mt-3 grid grid-cols-2 gap-2">
+                <div className="mt-3 grid grid-cols-2 gap-2 [&>button]:min-h-11">
                   <button
                     type="button"
                     disabled={isLoading}
@@ -315,7 +312,7 @@ export default function OnlineMatch({
                 La victoire et les points Elo seront attribués à ton
                 adversaire.
               </p>
-              <div className="mt-3 grid grid-cols-2 gap-2">
+              <div className="mt-3 grid grid-cols-2 gap-2 [&>button]:min-h-11">
                 <button
                   type="button"
                   disabled={isLoading}
@@ -339,13 +336,14 @@ export default function OnlineMatch({
           )}
 
           {game.status === "finished" && (
-            <section className="rounded-2xl border border-violet-800/70 bg-gradient-to-br from-violet-950/45 to-gray-900 p-4" aria-labelledby="finished-game-title">
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-violet-300">Partie terminée</p>
-              <h2 id="finished-game-title" className="mt-1 text-lg font-black text-white">Nox est prêt à la revoir avec toi</h2>
-              <p className="mt-1 text-sm leading-5 text-gray-300">Découvre ton meilleur moment, l’erreur la plus utile et ce que nous pouvons travailler ensuite.</p>
-            </section>
+            <ResultBubble result={game.result} side={game.youAre} hasMoves={game.moves.length > 0} />
           )}
 
+          {game.status === "active" && (
+            <div hidden={Boolean(game.drawOfferBy) || confirmingResign || Boolean(error)}>
+              <MatchNotice message="Bonne partie ! Je reste discret jusqu’à la fin." />
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-2">
             {game.status === "active" ? (
               <>
@@ -413,10 +411,31 @@ export default function OnlineMatch({
               </div>
             )}
           </div>
+          {game.status === "active" && (
+            <details>
+              <summary className="cursor-pointer rounded-xl bg-white/5 px-4 py-3 text-sm font-bold">Joueurs et coups joués</summary>
+              <OnlineMatchCard game={game} />
+            </details>
+          )}
         </aside>
-      </div>
-    </section>
+    </>
   );
+  if (game.status === "active") {
+    return <MatchStage key={game.id} title={game.matchType === "matchmaking" ? "Partie classée" : "Duel privé classé"}
+      status={<>
+        <span className="block text-sm">{game.youAre === game.turn ? "Ton tour" : "Tour adverse"}</span>
+        <span aria-live="off" className="flex flex-wrap gap-1">
+          <ChessClock game={game} color={game.youAre} active={game.turn === game.youAre} label="Toi" />
+          <ChessClock game={game} color={game.youAre === "white" ? "black" : "white"} active={game.turn !== game.youAre} label="Adverse" />
+        </span>
+      </>}>
+      {match}
+    </MatchStage>;
+  }
+  return <section className="space-y-5">
+    {game.status === "waiting" && <WaitingRoom game={game} onLeave={onLeave} />}
+    <div className="grid items-start justify-center gap-6 xl:grid-cols-[minmax(620px,760px)_minmax(320px,380px)]">{match}</div>
+  </section>;
 }
 
 function WaitingRoom({
@@ -528,7 +547,7 @@ function OnlineMatchCard({ game }: { game: OnlineGame }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gray-500">
-            Partie classée ·{" "}
+            {game.matchType === "matchmaking" ? "Partie classée" : "Duel privé classé"} ·{" "}
             {game.timeControl.speedLabel}{" "}
             {game.timeControl.label}
           </p>
@@ -654,10 +673,12 @@ function OnlinePlayerRow({
 }
 
 function ChessClock({
+  label,
   game,
   color,
   active,
 }: {
+  label?: string;
   game: OnlineGame;
   color: PlayerColor;
   active: boolean;
@@ -695,11 +716,13 @@ function ChessClock({
   return (
     <span
       className={[
-        "shrink-0 rounded-lg px-3 py-1.5 font-mono text-lg font-bold",
+        "shrink-0 rounded-lg font-mono font-bold",
+        label ? "px-1.5 py-1 text-xs" : "px-3 py-1.5 text-lg",
         active ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300",
         remainingMs <= 30_000 ? "text-red-200" : "",
       ].join(" ")}
     >
+      {label && <span className="font-sans">{label} </span>}
       {minutes}:{seconds.toString().padStart(2, "0")}
     </span>
   );

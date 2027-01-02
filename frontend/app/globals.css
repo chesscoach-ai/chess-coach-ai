@@ -759,3 +759,91 @@ summary {
   40% { transform: translateX(-1px); }
   60% { transform: translateX(1px); }
 }
+
+/* Nunito Variable, local Latin subset. See public/fonts/Nunito-OFL.txt. */
+@font-face {
+  font-family: Nunito;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url("/fonts/nunito-latin-wght-normal.woff2") format("woff2");
+}
+.nox-world {
+  --light: color-mix(in srgb, var(--aura) 50%, white);
+  --mist: color-mix(in srgb, var(--aura) 22%, #171632);
+}
+.nox-world :is(header, nav, dialog, .world-panel, .world-path, #progression-workspace) {
+  font-family: Nunito, ui-rounded, system-ui, sans-serif;
+}
+.nox-world .world-panel {
+  background: radial-gradient(ellipse at 38% 0%, var(--mist), transparent 82%), linear-gradient(150deg,#211f48,#0a1024);
+  border-color: color-mix(in srgb, var(--light) 44%, #121432);
+}
+.nox-world .world-action, .world-emblem[aria-pressed=true] {
+  background: var(--aura);
+  color: var(--ink);
+  border: 1px solid var(--light);
+  box-shadow: 0 4px color-mix(in srgb, var(--light) 43%, #090e23);
+}
+.nox-world .world-action:active { box-shadow: none; }
+.nox-world .world-light, .world-trigger, .nox-world nav button[aria-current=page] {
+  color: var(--light);
+}
+.world-trigger, .nox-world nav button[aria-current=page] {
+  background: var(--mist);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--light) 40%, transparent);
+}
+.nox-world .world-step { background: var(--light); }
+.world-swatch { display:grid;place-items:center;min-height:44px;flex:1;max-width:48px; }
+.world-swatch span {
+  display:grid; place-items:center; border-radius:50%; width:30px; height:30px;
+  color:#0a1024; font-weight:1000; font-size:18px;
+  box-shadow:inset 0 -4px #0002,inset 0 2px #fff5;
+}
+.world-swatch[aria-pressed=true] span { outline:2px solid white;outline-offset:3px; }
+.nox-world :is(.world-trigger,dialog button,dialog input):focus-visible {
+  outline: 3px solid white; outline-offset:2px;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .world-character { animation:nox-hello .46s ease-out; }
+  @keyframes nox-hello {
+    0%,100% { transform:translateY(0); }
+    38% { transform:translateY(-7%) rotate(-5deg); }
+    70% { transform:translateY(-2%) rotate(2deg); }
+  }
+}
+
+.guide-notes { font-family: Nunito, ui-rounded, system-ui, sans-serif; }
+.nox-bubble { border: 1px solid #494669; }
+@media (prefers-reduced-motion: no-preference) {
+  .nox-bubble { animation: nox-reply .18s ease-out; }
+  @keyframes nox-reply {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+.nox-world { font-family: Nunito, ui-rounded, system-ui, sans-serif; }
+.launch-card {
+  background: linear-gradient(155deg,var(--mist),transparent 82%),#111932;
+  border-color: color-mix(in srgb,var(--light) 30%,#151832);
+  box-shadow: 0 4px #080c1b, inset 0 1px #ffffff12;
+}
+.launch-card:hover { border-color:var(--light); }
+.launch-card:active { box-shadow:inset 0 3px #0003; }
+.launch-symbol {
+  color:#121833;
+  background:linear-gradient(145deg,#fff8,transparent 65%),var(--tile,var(--light));
+  box-shadow:inset 0 -4px #10163333,0 4px 12px #08091955;
+}
+.launch-card:nth-child(2) { --tile:#8ecaff; }
+.launch-card:nth-child(3) { --tile:#ffb895; }
+.launch-card:nth-child(4) { --tile:#c0aaff; }
+
+@media (prefers-reduced-motion:no-preference) {
+  .nox-reaction { animation: nox-pop .35s ease-out; transform-origin: bottom left; }
+  @keyframes nox-pop {
+    from { transform:scale(.5) rotate(-12deg); }
+    65% { transform:scale(1.12) rotate(5deg); }
+    to { transform:scale(1); }
+  }
+}

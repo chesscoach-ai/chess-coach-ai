@@ -17,9 +17,10 @@ import {
 export function useAiOpponent(
   game: ChessGameController,
   initiallyEnabled = false,
+  initialLevel: AiLevelId = "club",
 ) {
   const [enabled, setEnabled] = useState(initiallyEnabled);
-  const [levelId, setLevelId] = useState<AiLevelId>("club");
+  const [levelId, setLevelId] = useState<AiLevelId>(initialLevel);
   const [personaId, setPersonaId] = useState<AiPersonaId>("balanced");
   const [preferredColor, setPreferredColor] =
     useState<PreferredColor>("white");

@@ -63,6 +63,8 @@ $env:BACKEND_URL="http://127.0.0.1:8000"
 $env:BACKEND_API_SECRET=""
 $env:AUTH_SECRET=(node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")
 $env:AUTH_URL="http://localhost:3000"
+$env:NOX_LOCAL_PREVIEW="loopback"
+$env:NOX_AI_ENABLED="false"
 $env:COMMERCIAL_LAUNCH_ENABLED="false"
 $env:KNIGHTLY_PLUS_ENABLED="false"
 $env:KNIGHTLY_CHECKOUT_ENABLED="false"
@@ -70,12 +72,13 @@ $env:ANALYSIS_DEV_UNLOCK="true"
 $env:AUTH_GOOGLE_ID=""
 $env:AUTH_GOOGLE_SECRET=""
 $env:STRIPE_SECRET_KEY=""
-npm.cmd run dev -- --hostname 127.0.0.1 --port 3000
+# Preserve an empty DATABASE_URL on Windows PowerShell, which otherwise unsets it.
+node -e "process.env.DATABASE_URL=''; require('next/dist/bin/next')" next dev --hostname 127.0.0.1 --port 3000
 ```
 No external network exposure of DEV tools; do not use port forwarding or bind to a public interface. If ports are occupied, stop the other *local* process or choose different ports and update the frontend and Capacitor URL consistently. The generated ephemeral AUTH_SECRET may invalidate old local sessions on restart.
 
 Open:
-- http://localhost:3000 — local app, initially still branded Knightly.
+- http://localhost:3000 — local Nox app.
 - http://localhost:3000/dev/diagnostics — local diagnostics.
 - http://127.0.0.1:8000/ready — engine readiness.
 

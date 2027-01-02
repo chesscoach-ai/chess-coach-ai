@@ -25,7 +25,7 @@ def environment():
     names = {"PATH", "PATHEXT", "SYSTEMROOT", "WINDIR", "COMSPEC", "USERPROFILE",
              "HOME", "TEMP", "TMP", "TMPDIR", "APPDATA", "LOCALAPPDATA", "LANG", "STOCKFISH_PATH"}
     env = {k: v for k, v in os.environ.items() if k.upper() in names}
-    env.update(AUTH_URL=f"http://localhost:{PORT}", AUTH_SECRET=secrets.token_hex(32),
+    env.update(NOX_LOCAL_PREVIEW="loopback", AUTH_URL=f"http://localhost:{PORT}", AUTH_SECRET=secrets.token_hex(32),
                BACKEND_URL=f"http://{HOST}:{ENGINE}", DATABASE_URL="",
                NOX_AI_ENABLED="false", RUN_NOX_LIVE_TESTS="false", NOX_BENCHMARK_APPROVED="false",
                COMMERCIAL_LAUNCH_ENABLED="false", KNIGHTLY_PLUS_ENABLED="false",

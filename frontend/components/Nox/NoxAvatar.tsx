@@ -1,5 +1,6 @@
 "use client";
 
+import { armorFilter, Mantle, useOutfit } from "./Outfit";
 import Image from "next/image";
 import { useState } from "react";
 
@@ -28,6 +29,7 @@ export default function NoxAvatar({
   priority?: boolean;
   showState?: boolean;
 }) {
+  const skin = useOutfit();
   const visual = getNoxRankVisual(rank);
   const stateVisual = NOX_STATE_VISUALS[state];
   const [failedAvatar, setFailedAvatar] = useState<string | null>(null);
@@ -46,7 +48,8 @@ export default function NoxAvatar({
         className={`absolute -inset-2 rounded-[1.35rem] bg-gradient-to-br blur-lg transition-opacity motion-reduce:transition-none ${visual.aura} ${stateVisual.halo}`}
       />
       <div className={`relative h-full w-full overflow-hidden rounded-2xl border-2 bg-slate-950 shadow-[0_0_24px_rgba(99,102,241,0.22)] ${visual.accent} ${stateVisual.motion} motion-reduce:animate-none motion-reduce:transform-none`}>
-        <Image
+        <Mantle skin={skin} />
+        <Image style={{ filter: armorFilter(skin) }}
           src={source}
           alt=""
           fill

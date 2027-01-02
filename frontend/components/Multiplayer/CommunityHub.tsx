@@ -1,5 +1,7 @@
 "use client";
 
+import Picto from "@/components/Layout/Picto";
+
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -84,7 +86,7 @@ export default function CommunityHub({ currentUser, onPlay }: {
   }
 
   if (!currentUser && !preview) return <GuestClanValue />;
-  if (!dashboard) return <section className="rounded-2xl border border-gray-800 bg-gray-900 p-8 text-center"><p className="text-gray-400">{isLoading ? "Nox rassemble la troupe…" : error || "Le clan est momentanément indisponible."}</p>{!isLoading && <button type="button" onClick={() => void loadDashboard()} className="mt-4 rounded-xl border border-gray-700 px-4 py-2 text-sm font-bold text-white">Réessayer</button>}</section>;
+  if (!dashboard) return <section className="world-panel rounded-3xl border border-gray-800 bg-gray-900 p-8 text-center"><p className="text-gray-400">{isLoading ? "Nox rassemble la troupe…" : error || "Le clan est momentanément indisponible."}</p>{!isLoading && <button type="button" onClick={() => void loadDashboard()} className="mt-4 rounded-xl border border-gray-700 px-4 py-2 text-sm font-bold text-white">Réessayer</button>}</section>;
 
   return (
     <div className="mx-auto max-w-6xl space-y-4" data-clan-preview={preview ?? undefined}>
@@ -97,7 +99,25 @@ export default function CommunityHub({ currentUser, onPlay }: {
 }
 
 function GuestClanValue() {
-  return <section className="mx-auto max-w-3xl rounded-2xl border border-indigo-800/70 bg-gradient-to-br from-indigo-950/55 to-gray-900 p-6 text-center sm:p-8"><span className="text-4xl" aria-hidden="true">⚔️</span><p className="mt-3 text-xs font-black uppercase tracking-[0.16em] text-indigo-300">Clan Nox</p><h2 className="mt-2 text-2xl font-black text-white">Progresse avec une petite troupe</h2><p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-gray-300">Jouez ensemble, lancez des défis amicaux et faites avancer un objectif commun. Le Clan reste gratuit pour tous.</p><Link href="/auth" className="mt-5 inline-flex min-h-12 items-center rounded-xl bg-indigo-600 px-5 font-black text-white">Créer mon compte</Link><p className="mt-3 text-xs text-gray-500">Consulter est simple ; rejoindre durablement demande un compte pour protéger la troupe.</p></section>;
+  const benefits = [["friend", "Amis"], ["play", "Défis"], ["progress", "Objectif commun"]] as const;
+  return (
+    <section className="world-panel mx-auto max-w-xl rounded-3xl border px-4 py-8 text-center">
+      <div className="world-trigger mx-auto grid size-24 place-items-center rounded-[2rem]">
+        <Picto name="clan" size={64} />
+      </div>
+      <h2 className="mt-4 text-3xl font-black text-white">Clan Nox</h2>
+      <p className="mt-1 text-slate-200">Progresse avec ta troupe.</p>
+      <ul className="my-6 grid grid-cols-3 gap-2">
+        {benefits.map(([icon, label]) => (
+          <li key={icon} className="flex flex-col items-center gap-2 rounded-2xl bg-slate-950/50 px-1 py-4 text-sm font-bold">
+            <span className="world-light"><Picto name={icon} size={28} /></span>{label}
+          </li>
+        ))}
+      </ul>
+      <Link href="/auth" className="world-action inline-flex min-h-12 w-full items-center justify-center rounded-2xl font-black">Créer mon compte</Link>
+      <p className="mt-4 text-sm text-slate-300">Un compte gratuit suffit pour rejoindre un clan.</p>
+    </section>
+  );
 }
 
 function ClanHome({ dashboard, inviteFromUrl, isLoading, onAction, onPrivacy, onNotice }: { dashboard: CommunityDashboard; inviteFromUrl: string; isLoading: boolean; onAction: (body: ClanAction) => Promise<boolean>; onPrivacy: (share: boolean) => Promise<boolean>; onNotice: (message: string) => void; }) {
@@ -133,7 +153,7 @@ function ClanHome({ dashboard, inviteFromUrl, isLoading, onAction, onPrivacy, on
 
 function ClanActivity({ dashboard }: { dashboard: CommunityDashboard }) {
   const goal = dashboard.clanWeeklyGoal; const percent = goal ? Math.min(100, Math.round((goal.current / goal.target) * 100)) : 0;
-  return <section className="rounded-2xl border border-gray-800 bg-gray-900 p-4 sm:p-5" aria-labelledby="clan-activity-title"><div className="flex items-center justify-between gap-3"><div><p className="text-[11px] font-black uppercase tracking-[0.16em] text-emerald-300">Activité</p><h2 id="clan-activity-title" className="mt-1 text-lg font-black text-white">La troupe cette semaine</h2></div>{goal?.completed && <span className="rounded-full bg-emerald-950 px-3 py-1 text-xs font-black text-emerald-300">Objectif atteint 🎉</span>}</div>
+  return <section className="world-panel rounded-3xl border border-gray-800 bg-gray-900 p-4 sm:p-5" aria-labelledby="clan-activity-title"><div className="flex items-center justify-between gap-3"><div><p className="text-[11px] font-black uppercase tracking-[0.16em] text-emerald-300">Activité</p><h2 id="clan-activity-title" className="mt-1 text-lg font-black text-white">La troupe cette semaine</h2></div>{goal?.completed && <span className="rounded-full bg-emerald-950 px-3 py-1 text-xs font-black text-emerald-300">Objectif atteint 🎉</span>}</div>
     {!dashboard.clan || !goal ? <p className="mt-4 rounded-xl border border-dashed border-gray-700 p-4 text-sm text-gray-500">Crée ou rejoins un clan : les parties de la troupe apparaîtront ici.</p> : <div className="mt-4 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]"><div className="rounded-xl border border-emerald-900/50 bg-emerald-950/15 p-4"><div className="flex items-end justify-between gap-3"><div><p className="text-sm font-black text-white">{goal.label}</p><p className="mt-1 text-xs text-gray-500">{goal.weekLabel}</p></div><strong className="text-emerald-300">{goal.current}/{goal.target}</strong></div><div className="mt-3 h-2 overflow-hidden rounded-full bg-gray-800"><div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${percent}%` }} /></div><p className="mt-3 text-xs leading-5 text-gray-400">Chaque partie terminée fait avancer l’objectif commun.</p></div><div className="space-y-2">{dashboard.clanActivity.length === 0 ? <p className="rounded-xl border border-dashed border-gray-700 p-4 text-sm text-gray-500">La troupe s’échauffe encore. Lancez une partie pour écrire la première ligne.</p> : dashboard.clanActivity.slice(0, 4).map((item) => <div key={item.id} className="flex gap-3 rounded-xl border border-gray-800 bg-gray-950/40 p-3"><span aria-hidden="true">{item.kind === "game" ? "♟️" : "⚑"}</span><p className="text-sm leading-5 text-gray-300">{item.message}</p></div>)}</div></div>}
   </section>;
 }

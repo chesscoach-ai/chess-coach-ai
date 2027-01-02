@@ -1,0 +1,25 @@
+.bubble {
+  --tone: #c4b5fd;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: .8rem 1rem;
+  color: var(--tone);
+  border-radius: 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent);
+  background: linear-gradient(110deg, color-mix(in srgb, var(--tone) 18%, #10152a), #10152a);
+}
+.bubble[data-reaction="win"] { --tone: #66f5c2; }
+.bubble[data-reaction="shared"] { --tone: #ffda84; }
+.bubble[data-reaction="draw"] { --tone: #80deff; }
+.avatar { flex: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .bubble { animation: arrive 240ms ease-out; }
+  .bubble[data-reaction="shared"] .avatar { animation: cheer 650ms ease-out; }
+  .bubble[data-reaction="loss"] .avatar { animation: nod 800ms ease-in-out; }
+  .bubble[data-reaction="draw"] .avatar { animation: balance 800ms ease-in-out; }
+}
+@keyframes arrive { from { opacity: 0; transform: translateY(5px); } }
+@keyframes cheer { 40% { transform: translateY(-6px) rotate(-8deg); } }
+@keyframes nod { 50% { transform: translateY(3px) rotate(6deg); } }
+@keyframes balance { 30% { transform: rotate(-6deg); } 70% { transform: rotate(6deg); } }

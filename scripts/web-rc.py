@@ -54,8 +54,22 @@ with sync_playwright() as pw:
     assert p.get_by_text("À découvrir", exact=True).count() == 8
     p.locator("#progression-workspace").evaluate("el=>el.scrollIntoView()")
     p.wait_for_timeout(500)
+    dock = p.get_by_role("navigation", name="Navigation mobile principale")
+    actions = dock.get_by_role("button")
+    assert actions.count() == 4
+    assert actions.evaluate_all("""buttons => buttons.every(button => {
+        const r = button.getBoundingClientRect();
+        return r.top === buttons[0].getBoundingClientRect().top &&
+            r.height >= 44 && r.width >= 44 &&
+            button.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2));
+    })""")
+    assert dock.get_by_role("button", name="Progresser").get_attribute("aria-current") == "page"
+    assert dock.get_by_role("button", name="Analyser avec Nox").is_visible()
     p.screenshot(path=out / "progress.png")
     p.get_by_text("Ouvrir l’Académie", exact=True).first.tap()
+    p.locator('[aria-current="step"]').wait_for()
+    assert "Leçon 2" in p.locator('[aria-current="step"]').get_attribute("aria-label")
+    p.screenshot(path=out / "path.png")
     p.get_by_text("Ma première partie avec Nox").tap()
     board(p)
     for square in ("e2", "e4"):

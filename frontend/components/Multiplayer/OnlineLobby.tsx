@@ -215,6 +215,7 @@ export default function OnlineLobby({
           Tu joueras avec les Blancs. Un code privé sera généré pour ton
           adversaire.
         </p>
+        <p className="mt-2 text-sm font-bold text-sky-200">Duel classé · Le résultat compte pour ton Elo.</p>
 
         <button
           type="button"
@@ -239,6 +240,7 @@ export default function OnlineLobby({
         <p className="mt-2 text-sm leading-6 text-gray-400">
           Saisis les six caractères de l’invitation. Tu joueras avec les Noirs.
         </p>
+        <p className="mt-2 text-sm font-bold text-sky-200">Duel classé · Le résultat compte pour ton Elo.</p>
 
         <label className="mt-5 block text-sm font-semibold text-gray-300">
           Code de partie
@@ -269,7 +271,7 @@ export default function OnlineLobby({
 
       {view === "friend" && (
         <p className="rounded-xl border border-blue-900/60 bg-blue-950/20 px-4 py-3 text-center text-xs text-blue-200 lg:col-span-2">
-          Les parties privées n’affectent pas ton Elo. Partage simplement le code avec ton ami.
+          Partage le code uniquement avec ton ami.
         </p>
       )}
 

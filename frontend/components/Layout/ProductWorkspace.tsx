@@ -8,7 +8,7 @@ import OnlineGameHistory, {
 } from "@/components/Analysis/OnlineGameHistory";
 import AnalysisAccess from "@/components/Analysis/AnalysisAccess";
 import GameWorkspace from "@/components/Layout/GameWorkspace";
-import WorkspaceMenu from "@/components/Layout/WorkspaceMenu";
+import WorkspaceMenu, { type MenuProps } from "@/components/Layout/WorkspaceMenu";
 import MultiplayerWorkspace, {
   type MultiplayerKind,
 } from "@/components/Multiplayer/MultiplayerWorkspace";
@@ -342,86 +342,6 @@ export default function ProductWorkspace({
   );
 }
 
-export function MobileDock({
-  pillar,
-  onPlay,
-  onCoach,
-  onProgress,
-  onClan,
-}: {
-  pillar: "play" | "coach" | "progress" | "clan";
-  onPlay: () => void;
-  onCoach: () => void;
-  onProgress: () => void;
-  onClan: () => void;
-}) {
-  const itemClass =
-    "flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[10px] font-bold transition active:scale-95";
-
-  return (
-    <nav
-      aria-label="Navigation mobile principale"
-      className="safe-bottom fixed inset-x-0 bottom-0 z-50 border-t border-gray-800 bg-gray-950/95 px-2 pt-2 shadow-[0_-12px_30px_rgba(0,0,0,0.35)] backdrop-blur-xl md:hidden"
-    >
-      <div className="mx-auto flex max-w-md gap-1">
-        <button
-          type="button"
-          aria-current={pillar === "play" ? "page" : undefined}
-          onClick={onPlay}
-          className={`${itemClass} ${
-            pillar === "play"
-              ? "bg-blue-600/20 text-blue-300"
-              : "text-gray-500"
-          }`}
-        >
-          <DockIcon path="M8 5v14l11-7L8 5Z" />
-          Jouer
-        </button>
-        <button
-          type="button"
-          aria-current={pillar === "progress" ? "page" : undefined}
-          onClick={onProgress}
-          className={`${itemClass} ${
-            pillar === "progress"
-              ? "bg-violet-600/20 text-violet-300"
-              : "text-gray-500"
-          }`}
-        >
-          <DockIcon path="M12 3 4 7v10l8 4 8-4V7l-8-4Zm0 0v18M4 7l8 4 8-4" />
-          Progresser
-        </button>
-        <button
-          type="button"
-          aria-current={pillar === "clan" ? "page" : undefined}
-          onClick={onClan}
-          className={`${itemClass} ${
-            pillar === "clan"
-              ? "bg-red-700/20 text-red-300"
-              : "text-gray-500"
-          }`}
-        >
-          <DockIcon path="M6 18 18 6M8 6l10 10M5 19l3-1-2-2-1 3Zm14-14-3 1 2 2 1-3Z" />
-          Clan
-        </button>
-      </div>
-      <button type="button" aria-label="Analyser avec Nox" aria-current={pillar === "coach" ? "page" : undefined} onClick={onCoach} className={`absolute -top-12 right-3 flex min-h-10 items-center gap-2 rounded-full border px-3 text-xs font-black shadow-lg backdrop-blur-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300 ${pillar === "coach" ? "border-violet-400 bg-violet-700 text-white" : "border-violet-800 bg-gray-950/95 text-violet-300"}`}><DockIcon path="M9 18h6M10 22h4M8 2h8l2 7-6 7-6-7 2-7Z" />Nox</button>
-    </nav>
-  );
-}
-
-function DockIcon({ path }: { path: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      className="h-5 w-5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={path} />
-    </svg>
-  );
+export function MobileDock(props: MenuProps) {
+  return <WorkspaceMenu {...props} mobile />;
 }
