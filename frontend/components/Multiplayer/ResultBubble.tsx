@@ -1,4 +1,4 @@
-import NoxAvatar from "@/components/Nox/NoxAvatar";
+import NoxPortrait from "@/components/Nox/NoxPortrait";
 import { reaction } from "@/lib/multiplayer/reaction";
 import type { GameResult, PlayerColor } from "@/lib/multiplayer/types";
 import styles from "./ResultBubble.module.css";
@@ -21,7 +21,7 @@ export default function ResultBubble({ result, side, hasMoves = true }: {
   return (
     <div role="status" data-reaction={mood} className={styles.bubble}>
       <div aria-hidden="true" className={styles.avatar}>
-        <NoxAvatar size="compact" showState={false} state={mood === "win" ? "success" : "idle"} />
+        <NoxPortrait mood={mood} />
       </div>
       <div>
         <p className="text-sm font-black">Nox · {title}</p>

@@ -89,6 +89,7 @@ with sync_playwright() as pw:
         expect(dialog).to_contain_text("Échec et mat")
         expect(dialog).to_contain_text("Analyser avec Nox")
         bubble = dialog.locator('[data-reaction="shared"]')
+        expect(bubble.locator('svg[data-expression="shared"]')).to_be_visible()
         expect(bubble).to_contain_text("Bravo à vous deux")
         expect(dialog.locator("[data-nox-state]")).to_have_count(1)
         assert not bubble.evaluate("el => el.getAnimations({subtree:true}).length")
