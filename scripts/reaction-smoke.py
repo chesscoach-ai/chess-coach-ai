@@ -28,6 +28,9 @@ with sync_playwright() as pw:
         page = browser.new_page(viewport=dict(width=390, height=844), has_touch=True, is_mobile=True)
         page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(base + "/") else r.abort())
         page.route(base + "/api/ai-move", answer)
+        skin = "ember" if mood == "win" else "frost"
+        page.add_init_script("""localStorage.setItem('nox:universe:v1:guest',
+            JSON.stringify({color:'#5eead4',crest:0,skin:'%s'}))""" % skin)
         page.goto(base + "/?mode=multiplayer")
         page.wait_for_timeout(800)
         page.get_by_role("button", name="Jouer contre l’ordinateur").first.tap()
@@ -43,7 +46,11 @@ with sync_playwright() as pw:
             page.wait_for_timeout(400)
         expect(dialog.locator(f'[data-reaction="{mood}"]')).to_be_visible()
         expect(dialog).to_contain_text("Victoire des Noirs")
-        page.wait_for_timeout(1000)
+        face = dialog.locator(f'svg[data-expression="{mood}"][data-skin="{skin}"]')
+        expect(face).to_be_visible()
+        page.wait_for_timeout(1300)
+        assert not face.evaluate("el => el.getAnimations({subtree:true}).length")
+        face.screenshot(path=out / f"portrait-{mood}.png")
         page.screenshot(path=out / f"{mood}.png")
         print(mood, "OK")
         page.close()

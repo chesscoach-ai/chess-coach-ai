@@ -104,6 +104,7 @@ with sync_playwright() as pw:
     for p in (white, black):
         expect(p.locator("dialog:modal")).to_have_count(0)
         bubble = p.locator('[data-reaction="draw"]')
+        expect(bubble.locator('svg[data-expression="draw"]')).to_be_visible()
         expect(bubble).to_contain_text("Partie nulle")
         bubble.scroll_into_view_if_needed()
         p.screenshot(path=out / ("draw-white.png" if p == white else "draw-black.png"))
