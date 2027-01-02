@@ -256,8 +256,7 @@ export default function OnlineMatch({
         </div>
 
         <aside className="space-y-4 xl:sticky xl:top-24">
-          {game.status === "active" && <MatchNotice message="Bonne partie ! Je reste discret jusqu’à la fin." />}
-          <OnlineMatchCard game={game} />
+          {game.status !== "active" && <OnlineMatchCard game={game} />}
 
           {error && (
             <p
@@ -279,10 +278,9 @@ export default function OnlineMatch({
                   Ton adversaire propose la nulle
                 </p>
                 <p className="mt-1 text-sm text-amber-200/70">
-                  Accepter termine la partie sans vainqueur. Tu peux aussi
-                  refuser et continuer le duel.
+                  Accepter termine la partie sans vainqueur.
                 </p>
-                <div className="mt-3 grid grid-cols-2 gap-2">
+                <div className="mt-3 grid grid-cols-2 gap-2 [&>button]:min-h-11">
                   <button
                     type="button"
                     disabled={isLoading}
@@ -312,7 +310,7 @@ export default function OnlineMatch({
                 La victoire et les points Elo seront attribués à ton
                 adversaire.
               </p>
-              <div className="mt-3 grid grid-cols-2 gap-2">
+              <div className="mt-3 grid grid-cols-2 gap-2 [&>button]:min-h-11">
                 <button
                   type="button"
                   disabled={isLoading}
@@ -343,6 +341,11 @@ export default function OnlineMatch({
             </section>
           )}
 
+          {game.status === "active" && (
+            <div hidden={Boolean(game.drawOfferBy) || confirmingResign || Boolean(error)}>
+              <MatchNotice message="Bonne partie ! Je reste discret jusqu’à la fin." />
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-2">
             {game.status === "active" ? (
               <>
@@ -410,15 +413,24 @@ export default function OnlineMatch({
               </div>
             )}
           </div>
+          {game.status === "active" && (
+            <details>
+              <summary className="cursor-pointer rounded-xl bg-white/5 px-4 py-3 text-sm font-bold">Joueurs et coups joués</summary>
+              <OnlineMatchCard game={game} />
+            </details>
+          )}
         </aside>
     </>
   );
   if (game.status === "active") {
-    return <MatchStage key={game.id} title="Partie en ligne"
-      status={<span className="flex flex-wrap items-center gap-2">
-        {game.youAre === game.turn ? "Ton tour" : "Adversaire"}
-        <span aria-live="off"><ChessClock game={game} color={game.turn} active /></span>
-      </span>}>
+    return <MatchStage key={game.id} title={game.matchType === "matchmaking" ? "Partie classée" : "Duel privé classé"}
+      status={<>
+        <span className="block text-sm">{game.youAre === game.turn ? "Ton tour" : "Tour adverse"}</span>
+        <span aria-live="off" className="flex flex-wrap gap-1">
+          <ChessClock game={game} color={game.youAre} active={game.turn === game.youAre} label="Toi" />
+          <ChessClock game={game} color={game.youAre === "white" ? "black" : "white"} active={game.turn !== game.youAre} label="Adverse" />
+        </span>
+      </>}>
       {match}
     </MatchStage>;
   }
@@ -537,7 +549,7 @@ function OnlineMatchCard({ game }: { game: OnlineGame }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gray-500">
-            Partie classée ·{" "}
+            {game.matchType === "matchmaking" ? "Partie classée" : "Duel privé classé"} ·{" "}
             {game.timeControl.speedLabel}{" "}
             {game.timeControl.label}
           </p>
@@ -663,10 +675,12 @@ function OnlinePlayerRow({
 }
 
 function ChessClock({
+  label,
   game,
   color,
   active,
 }: {
+  label?: string;
   game: OnlineGame;
   color: PlayerColor;
   active: boolean;
@@ -704,11 +718,13 @@ function ChessClock({
   return (
     <span
       className={[
-        "shrink-0 rounded-lg px-3 py-1.5 font-mono text-lg font-bold",
+        "shrink-0 rounded-lg font-mono font-bold",
+        label ? "px-1.5 py-1 text-xs" : "px-3 py-1.5 text-lg",
         active ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300",
         remainingMs <= 30_000 ? "text-red-200" : "",
       ].join(" ")}
     >
+      {label && <span className="font-sans">{label} </span>}
       {minutes}:{seconds.toString().padStart(2, "0")}
     </span>
   );
